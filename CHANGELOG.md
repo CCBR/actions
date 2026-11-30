@@ -4,8 +4,6 @@
 - Prevent post-release cleanup when release metadata is inconsistent or `NEWS` contains an unreleased development heading. (#270, @kelly-sovacool)
 - Allow post-release cleanup for R packages using plain-text `NEWS` release headings. (#270, @kelly-sovacool)
 
-- Preserve spaces in example workflow paths and include literal Dockerfile paths in generated pull requests. (#272, @kelly-sovacool)
-
 ## actions 0.9.4
 
 - Fixes to `review-post-release-pr`:
