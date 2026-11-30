@@ -68,11 +68,9 @@ jobs:
         # to a PR do not re-trigger builds for Dockerfiles touched in earlier commits.
         run: |
           files=$(git diff --name-only HEAD~1 HEAD | grep -E '(^|/)Dockerfile\.' || true)
-          {
-            echo "matched_files<<EOF"
-            echo "$files"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
+          echo "matched_files<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$files" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
           if [ -z "$files" ]; then
             echo 'matched_files_json=[]' >> "$GITHUB_OUTPUT"
           else

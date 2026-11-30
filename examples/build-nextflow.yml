@@ -53,7 +53,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip setuptools
-          pip install '.[dev,test]'
+          pip install .[dev,test]
       - name: pytest
         if: always()
         run: |
@@ -142,8 +142,8 @@ jobs:
       - name: Set up Singularity
         if: matrix.profile == 'singularity'
         run: |
-          mkdir -p "$NXF_SINGULARITY_CACHEDIR"
-          mkdir -p "$NXF_SINGULARITY_LIBRARYDIR"
+          mkdir -p $NXF_SINGULARITY_CACHEDIR
+          mkdir -p $NXF_SINGULARITY_LIBRARYDIR
       - name: Install nf-test
         uses: nf-core/setup-nf-test@v2
         with:

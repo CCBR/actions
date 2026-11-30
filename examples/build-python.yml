@@ -38,7 +38,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
         run: |
-          python -m pip install '.[dev,test]' --upgrade pip
+          python -m pip install .[dev,test] --upgrade pip
       - name: Lint
         uses: astral-sh/ruff-action@v4.1.0
       - name: Test

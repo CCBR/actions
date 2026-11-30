@@ -45,11 +45,9 @@ jobs:
             docker_tags="${docker_tags},nciccbr/ccbr_actions:latest"
           fi
 
-          {
-            echo "version=${version}"
-            echo "push=${push}"
-            echo "docker_tags=${docker_tags}"
-          } >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "push=${push}" >> "$GITHUB_OUTPUT"
+          echo "docker_tags=${docker_tags}" >> "$GITHUB_OUTPUT"
 
       - name: Login to DockerHub
         if: ${{ steps.setup.outputs.push == 'true' }}

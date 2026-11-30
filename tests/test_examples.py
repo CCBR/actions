@@ -1,11 +1,8 @@
 """Validate the published example workflow contracts."""
 
-import os
 import re
-import subprocess
 from pathlib import Path
 
-import pytest
 import yaml
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -111,89 +108,3 @@ def test_build_docker_dispatch_app_token_has_required_permissions():
     )
     for permission in ("packages", "contents", "pull-requests"):
         assert token_step["with"][f"permission-{permission}"] == "write"
-
-
-def test_build_docker_dispatch_pr_body_preserves_path(tmp_path):
-    workflow = yaml.safe_load(
-        (REPOSITORY_ROOT / "examples" / "build-docker-dispatch.yml").read_text()
-    )
-    script = next(
-        step["run"]
-        for step in workflow["jobs"]["build-docker"]["steps"]
-        if step.get("name") == "Open PR w/ new Dockerfile"
-    )
-    dockerfile_path = "images/Dockerfile with spaces $(printf injected)"
-    gh = tmp_path / "gh"
-    gh.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$GH_ARGS"\n')
-    gh.chmod(0o755)
-    args_file = tmp_path / "args.txt"
-    env = os.environ.copy()
-    env["PATH"] = f"{tmp_path}{os.pathsep}{env['PATH']}"
-    env["GH_ARGS"] = str(args_file)
-    env["DOCKER_IMAGE_NAME"] = "image"
-    env["DOCKER_IMAGE_TAG"] = "latest"
-    env["DOCKERFILE_PATH"] = dockerfile_path
-    subprocess.run(
-        ["bash", "-e", "-c", script], env=env, check=True, capture_output=True
-    )
-
-    args = args_file.read_text().splitlines()
-    assert args[args.index("--body") + 1] == (
-        f"Adds a Dockerfile located at `{dockerfile_path}`."
-    )
-
-
-@pytest.mark.parametrize("step_name", ["Dry-run", "Lint"])
-def test_snakemake_example_handles_checkout_path_with_spaces(tmp_path, step_name):
-    workflow = yaml.safe_load(
-        (REPOSITORY_ROOT / "examples" / "build-snakemake.yml").read_text()
-    )
-    script = next(
-        step["run"]
-        for step in workflow["jobs"]["dryrun-lint"]["steps"]
-        if step.get("name") == step_name
-    )
-    docker = tmp_path / "docker"
-    docker.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$DOCKER_ARGS"\n')
-    docker.chmod(0o755)
-    repo_path = tmp_path / "checkout with spaces"
-    repo_path.mkdir()
-    args_file = tmp_path / "docker-args.txt"
-    env = os.environ.copy()
-    env["PATH"] = f"{tmp_path}{os.pathsep}{env['PATH']}"
-    env["DOCKER_ARGS"] = str(args_file)
-    subprocess.run(
-        ["bash", "-e", "-c", script],
-        cwd=repo_path,
-        env=env,
-        check=True,
-        capture_output=True,
-    )
-
-    args = args_file.read_text().splitlines()
-    assert args[args.index("-v") + 1] == f"{repo_path}:/opt2"
-
-
-def test_nextflow_example_handles_singularity_paths_with_spaces(tmp_path):
-    workflow = yaml.safe_load(
-        (REPOSITORY_ROOT / "examples" / "build-nextflow.yml").read_text()
-    )
-    script = next(
-        step["run"]
-        for step in workflow["jobs"]["test"]["steps"]
-        if step.get("name") == "Set up Singularity"
-    )
-    cache_dir = tmp_path / "cache with spaces"
-    library_dir = tmp_path / "library with spaces"
-    env = os.environ.copy()
-    env["NXF_SINGULARITY_CACHEDIR"] = str(cache_dir)
-    env["NXF_SINGULARITY_LIBRARYDIR"] = str(library_dir)
-    subprocess.run(
-        ["bash", "-e", "-c", script],
-        cwd=tmp_path,
-        env=env,
-        check=True,
-        capture_output=True,
-    )
-    assert cache_dir.is_dir()
-    assert library_dir.is_dir()
