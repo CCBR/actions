@@ -1,7 +1,7 @@
 ## actions development version
 
 - Prevent a draft release from using a pre-existing tag that points to a different commit. (#270, @kelly-sovacool)
-- Prevent post-release cleanup from proceeding when published release metadata is inconsistent. (#270, @kelly-sovacool)
+- Prevent post-release cleanup when release metadata is inconsistent or `NEWS` contains an unreleased development heading. (#270, @kelly-sovacool)
 - Allow post-release cleanup for R packages using plain-text `NEWS` release headings. (#270, @kelly-sovacool)
 
 ## actions 0.9.4

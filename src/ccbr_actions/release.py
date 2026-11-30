@@ -428,7 +428,7 @@ def validate_post_release_files(
         if line.lstrip().startswith("#")
         or (
             use_r_package_structure
-            and re.match(r"^\s*Changes in version\s+v?\d", line, re.IGNORECASE)
+            and re.match(r"^\s*Changes in version\b", line, re.IGNORECASE)
         )
     ]
     if any(dev_header.casefold() in heading.casefold() for heading in headings):

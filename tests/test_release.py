@@ -1051,6 +1051,37 @@ def test_validate_post_release_files_supports_plain_text_news_fallback(
 
 
 @pytest.mark.parametrize(
+    ("heading", "dev_header"),
+    [
+        ("Changes in version development version", "development version"),
+        ("  changes in version PENDING", "pending"),
+    ],
+)
+def test_post_release_cleanup_rejects_plain_text_news_development_heading(
+    github_output_file, tmp_path, monkeypatch, heading, dev_header
+):
+    news_file = tmp_path / "NEWS"
+    description_file = tmp_path / "DESCRIPTION"
+    news = f"{heading}\n\nunreleased notes\n\nChanges in version 0.9.4\n\nnotes\n"
+    description = "Package: mypkg\nVersion: 0.9.4\n"
+    news_file.write_text(news)
+    description_file.write_text(description)
+    commands = []
+    monkeypatch.setattr("ccbr_actions.release.shell_run", commands.append)
+    monkeypatch.setattr("ccbr_actions.release.precommit_run", commands.append)
+    monkeypatch.chdir(tmp_path)
+
+    with pytest.raises(ValueError, match="development heading"):
+        post_release_cleanup(
+            repo="CCBR/mypkg", release_tag="v0.9.4", dev_header=dev_header
+        )
+
+    assert news_file.read_text() == news
+    assert description_file.read_text() == description
+    assert commands == []
+
+
+@pytest.mark.parametrize(
     ("release_tag", "version", "heading", "expected"),
     [
         ("v0.9.4", "v0.9.4", "[0.9.4] - 2026-11-25", "0.9.4-dev"),
