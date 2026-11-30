@@ -3,6 +3,9 @@
 - Serialize draft-release workflows across refs to prevent concurrent preparations from overwriting one another. (#271, @kelly-sovacool)
 - Wait for the dispatched formatter to succeed before creating release drafts, and make the example auto-format workflow handle dispatches and fail on validation, commit, or push errors. (#271, @kelly-sovacool)
 - Preserve spaces in example workflow paths and include literal Dockerfile paths in generated pull requests. (#271, @kelly-sovacool)
+- Prevent a draft release from using a pre-existing tag that points to a different commit. (#270, @kelly-sovacool)
+- Prevent post-release cleanup when release metadata is inconsistent or `NEWS` contains an unreleased development heading. (#270, @kelly-sovacool)
+- Allow post-release cleanup for R packages using plain-text `NEWS` release headings. (#270, @kelly-sovacool)
 
 ## actions 0.9.4
 
