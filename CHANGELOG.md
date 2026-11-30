@@ -1,6 +1,6 @@
 ## actions development version
 
-- Wait for automatic formatting to finish before creating release drafts. (#271, @kelly-sovacool)
+- Wait for the dispatched formatter to succeed before creating release drafts, and fail auto-format on validation, commit, or push errors. (#271, @kelly-sovacool)
 
 ## actions 0.9.4
 

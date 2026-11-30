@@ -1,6 +1,10 @@
 import os
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+import yaml
 from ccbr_tools.shell import exec_in_context
 
 from ccbr_actions.actions import (
@@ -55,14 +59,15 @@ def test_trigger_workflow_debug():
     )
 
 
-def test_trigger_workflow_uses_gh_token(monkeypatch):
+@pytest.mark.parametrize("status_code", [200, 204])
+def test_trigger_workflow_uses_gh_token(monkeypatch, recwarn, status_code):
     monkeypatch.setenv("GH_TOKEN", "action-token")
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     calls = []
 
     def fake_github_api_post(url, token, json):
         calls.append((url, token, json))
-        return type("Response", (), {"status_code": 204})()
+        return SimpleNamespace(status_code=status_code)
 
     monkeypatch.setattr("ccbr_actions.actions.github_api_post", fake_github_api_post)
 
@@ -72,7 +77,8 @@ def test_trigger_workflow_uses_gh_token(monkeypatch):
         repo="CCBR/actions",
     )
 
-    assert response.status_code == 204
+    assert response.status_code == status_code
+    assert not recwarn
     assert calls == [
         (
             "https://api.github.com/repos/CCBR/actions/actions/workflows/auto-format.yml/dispatches",
@@ -86,31 +92,23 @@ def test_trigger_workflow_waits_for_new_run(monkeypatch):
     monkeypatch.setenv("GH_TOKEN", "action-token")
     responses = iter(
         [
-            {"workflow_runs": [{"id": 10}]},
-            {
-                "workflow_runs": [
-                    {"id": 11, "status": "in_progress"},
-                    {"id": 10, "status": "completed", "conclusion": "success"},
-                ]
-            },
-            {
-                "workflow_runs": [
-                    {"id": 11, "status": "completed", "conclusion": "success"}
-                ]
-            },
+            {"id": 11, "status": "in_progress"},
+            {"id": 11, "status": "completed", "conclusion": "success"},
         ]
     )
     get_calls = []
+    post_calls = []
 
     def fake_github_api_get(url, token):
         get_calls.append((url, token))
         return next(responses)
 
+    def fake_github_api_post(url, token, json):
+        post_calls.append((url, token, json))
+        return SimpleNamespace(status_code=200, json=lambda: {"workflow_run_id": 11})
+
     monkeypatch.setattr("ccbr_actions.actions.github_api_get", fake_github_api_get)
-    monkeypatch.setattr(
-        "ccbr_actions.actions.github_api_post",
-        lambda **_: type("Response", (), {"status_code": 204})(),
-    )
+    monkeypatch.setattr("ccbr_actions.actions.github_api_post", fake_github_api_post)
     monkeypatch.setattr("ccbr_actions.actions.time.sleep", lambda _: None)
 
     response = trigger_workflow(
@@ -120,42 +118,98 @@ def test_trigger_workflow_waits_for_new_run(monkeypatch):
         wait_for_completion=True,
     )
 
-    assert response.status_code == 204
-    assert len(get_calls) == 3
-    assert all(
-        url.endswith("/runs?branch=release%2Fdraft&event=workflow_dispatch&per_page=20")
-        for url, _ in get_calls
-    )
-    assert all(token == "action-token" for _, token in get_calls)
+    assert response.status_code == 200
+    assert post_calls == [
+        (
+            "https://api.github.com/repos/CCBR/actions/actions/workflows/auto-format.yml/dispatches",
+            "action-token",
+            {"ref": "release/draft", "return_run_details": True},
+        )
+    ]
+    assert get_calls == [
+        ("https://api.github.com/repos/CCBR/actions/actions/runs/11", "action-token"),
+        ("https://api.github.com/repos/CCBR/actions/actions/runs/11", "action-token"),
+    ]
 
 
-def test_trigger_workflow_raises_if_new_run_fails(monkeypatch):
+def test_trigger_workflow_does_not_switch_to_an_interleaved_run(monkeypatch):
     monkeypatch.setenv("GH_TOKEN", "action-token")
     responses = iter(
         [
-            {"workflow_runs": []},
             {
-                "workflow_runs": [
-                    {
-                        "id": 11,
-                        "status": "completed",
-                        "conclusion": "failure",
-                        "html_url": "https://github.com/CCBR/actions/actions/runs/11",
-                    }
-                ]
+                11: {"id": 11, "status": "in_progress"},
+                12: {"id": 12, "status": "completed", "conclusion": "success"},
+            },
+            {
+                11: {
+                    "id": 11,
+                    "status": "completed",
+                    "conclusion": "failure",
+                    "html_url": "https://github.com/CCBR/actions/actions/runs/11",
+                },
+                12: {"id": 12, "status": "completed", "conclusion": "success"},
             },
         ]
     )
-    monkeypatch.setattr(
-        "ccbr_actions.actions.github_api_get",
-        lambda **_: next(responses),
-    )
+    observed_ids = []
+
+    def fake_github_api_get(url, token):
+        run_id = int(url.rsplit("/", 1)[1])
+        observed_ids.append(run_id)
+        return next(responses)[run_id]
+
+    monkeypatch.setattr("ccbr_actions.actions.github_api_get", fake_github_api_get)
     monkeypatch.setattr(
         "ccbr_actions.actions.github_api_post",
-        lambda **_: type("Response", (), {"status_code": 204})(),
+        lambda **_: SimpleNamespace(
+            status_code=200, json=lambda: {"workflow_run_id": 11}
+        ),
     )
+    monkeypatch.setattr("ccbr_actions.actions.time.sleep", lambda _: None)
 
     with pytest.raises(RuntimeError, match="failed for branch 'release-draft'"):
+        trigger_workflow(
+            workflow_name="auto-format.yml",
+            branch="release-draft",
+            repo="CCBR/actions",
+            wait_for_completion=True,
+        )
+
+    assert observed_ids == [11, 11]
+
+
+@pytest.mark.parametrize(
+    ("status_code", "payload"),
+    [
+        (204, None),
+        (200, {}),
+        (200, {"workflow_run_id": True}),
+        (200, {"workflow_run_id": -1}),
+    ],
+)
+def test_trigger_workflow_rejects_missing_run_id(monkeypatch, status_code, payload):
+    monkeypatch.setattr(
+        "ccbr_actions.actions.github_api_post",
+        lambda **_: SimpleNamespace(status_code=status_code, json=lambda: payload),
+    )
+    with pytest.raises(RuntimeError, match="run ID"):
+        trigger_workflow(
+            workflow_name="auto-format.yml",
+            branch="release-draft",
+            repo="CCBR/actions",
+            wait_for_completion=True,
+        )
+
+
+def test_trigger_workflow_rejects_invalid_dispatch_response(monkeypatch):
+    def invalid_json():
+        raise ValueError("invalid JSON")
+
+    monkeypatch.setattr(
+        "ccbr_actions.actions.github_api_post",
+        lambda **_: SimpleNamespace(status_code=200, json=invalid_json),
+    )
+    with pytest.raises(RuntimeError, match="invalid dispatch response"):
         trigger_workflow(
             workflow_name="auto-format.yml",
             branch="release-draft",
@@ -166,10 +220,6 @@ def test_trigger_workflow_raises_if_new_run_fails(monkeypatch):
 
 def test_trigger_workflow_raises_if_dispatch_is_rejected(monkeypatch):
     monkeypatch.setenv("GH_TOKEN", "action-token")
-    monkeypatch.setattr(
-        "ccbr_actions.actions.github_api_get",
-        lambda **_: {"workflow_runs": []},
-    )
     monkeypatch.setattr(
         "ccbr_actions.actions.github_api_post",
         lambda **_: type(
@@ -195,10 +245,107 @@ def test_wait_for_workflow_run_times_out():
             workflow_name="auto-format.yml",
             branch="release-draft",
             repo="CCBR/actions",
-            previous_run_ids=set(),
+            run_id=11,
             token="action-token",
             timeout_seconds=0,
         )
+
+
+WORKFLOW_FILES = (".github/workflows/auto-format.yml", "examples/auto-format.yml")
+
+
+def _auto_format_steps(workflow_file):
+    path = Path(__file__).resolve().parents[1] / workflow_file
+    return yaml.safe_load(path.read_text())["jobs"]["auto-format"]["steps"]
+
+
+@pytest.mark.parametrize("workflow_file", WORKFLOW_FILES)
+def test_auto_format_rechecks_hook_failures(workflow_file, tmp_path):
+    steps = _auto_format_steps(workflow_file)
+    fix_index = next(
+        i
+        for i, step in enumerate(steps)
+        if step.get("uses", "").startswith("pre-commit/action@")
+    )
+    validation_index = next(
+        i for i, step in enumerate(steps) if step.get("name") == "Validate formatting"
+    )
+    commit_index = next(
+        i for i, step in enumerate(steps) if step.get("name") == "commit & push"
+    )
+    validation = steps[validation_index]
+    assert fix_index < validation_index < commit_index
+    assert not validation.get("continue-on-error", False)
+
+    pre_commit = tmp_path / "pre-commit"
+    pre_commit.write_text("#!/bin/sh\nexit 1\n")
+    pre_commit.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = f"{tmp_path}{os.pathsep}{env['PATH']}"
+    result = subprocess.run(
+        ["bash", "-e", "-o", "pipefail", "-c", validation["run"]],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+
+
+@pytest.mark.parametrize("workflow_file", WORKFLOW_FILES)
+@pytest.mark.parametrize("failure", [None, "commit", "push"])
+def test_auto_format_commit_and_push_failures(workflow_file, failure, tmp_path):
+    repo_path = tmp_path / "repo"
+    repo_path.mkdir()
+    env = os.environ.copy()
+    env["GIT_CONFIG_GLOBAL"] = str(tmp_path / "global-gitconfig")
+    env["GIT_CONFIG_NOSYSTEM"] = "1"
+
+    def git(*args):
+        return subprocess.run(
+            ["git", *args],
+            cwd=repo_path,
+            env=env,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.com")
+    tracked = repo_path / "tracked.txt"
+    tracked.write_text("before\n")
+    git("add", "tracked.txt")
+    git("commit", "-qm", "initial")
+    if failure:
+        tracked.write_text("after\n")
+    if failure == "commit":
+        hook = repo_path / ".git" / "hooks" / "pre-commit"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+
+    script = next(
+        step["run"]
+        for step in _auto_format_steps(workflow_file)
+        if step.get("name") == "commit & push"
+    )
+    result = subprocess.run(
+        ["bash", "-e", "-o", "pipefail", "-c", script],
+        cwd=repo_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if failure:
+        assert result.returncode != 0, (result.stdout, result.stderr)
+    else:
+        assert result.returncode == 0, (result.stdout, result.stderr)
+        assert not result.stderr
+    assert int(git("rev-list", "--count", "HEAD").stdout) == (
+        2 if failure == "push" else 1
+    )
 
 
 @pytest.mark.skipif(

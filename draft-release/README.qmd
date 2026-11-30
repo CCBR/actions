@@ -23,6 +23,10 @@ then runs the auto-format workflow to completion and creates a draft release
 targeting the final formatted commit. The provided token needs the `actions: write`
 permission to dispatch and monitor the formatter.
 
+Existing repositories should update `.github/workflows/auto-format.yml` from the
+[current example](../examples/auto-format.yml). Older copies may report success
+even when formatting or pushing fails.
+
 After the workflow completes, navigate to the Releases page on GitHub and ensure
 everything looks correct, then publish the release when you're ready.
 

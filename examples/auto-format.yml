@@ -53,8 +53,15 @@ jobs:
         uses: pre-commit/action@v3.0.1
         continue-on-error: true
 
+      - name: Validate formatting
+        run: pre-commit run --all-files
+
       - name: commit & push
         run: |
           git add .
-          git commit -m "ci: 🤖 auto-format" || echo "nothing to commit"
-          git push || echo "nothing to push"
+          if git diff --cached --quiet; then
+            echo "No formatting changes to commit"
+          else
+            git commit -m "ci: 🤖 auto-format"
+            git push
+          fi

@@ -5,7 +5,6 @@ Download and use GitHub Actions workflow files.
 import os
 import pathlib
 import time
-import urllib.parse
 import uuid
 import warnings
 
@@ -125,18 +124,12 @@ def trigger_workflow(
     data = {"ref": branch}
     if inputs and isinstance(inputs, dict):
         data.update(inputs)
+    if wait_for_completion:
+        data["return_run_details"] = True
     result = None
     if not debug:
-        previous_run_ids = set()
-        if wait_for_completion:
-            previous_run_ids = _get_workflow_run_ids(
-                workflow_name=workflow_name,
-                branch=branch,
-                repo=repo,
-                token=token,
-            )
         response = github_api_post(url=url, token=token, json=data)
-        if response.status_code != 204:
+        if response.status_code not in (200, 204):
             warnings.warn(f"Failed to trigger workflow:\n{response.text}")
             if wait_for_completion:
                 raise RuntimeError(
@@ -144,11 +137,30 @@ def trigger_workflow(
                     f"HTTP {response.status_code}"
                 )
         elif wait_for_completion:
+            if response.status_code != 200:
+                raise RuntimeError(
+                    f"Workflow {workflow_name!r} was dispatched without a run ID; "
+                    "cannot verify the dispatched run."
+                )
+            try:
+                dispatch = response.json()
+            except ValueError as exc:
+                raise RuntimeError(
+                    f"Workflow {workflow_name!r} returned an invalid dispatch response."
+                ) from exc
+            run_id = (
+                dispatch.get("workflow_run_id") if isinstance(dispatch, dict) else None
+            )
+            if not isinstance(run_id, int) or isinstance(run_id, bool) or run_id <= 0:
+                raise RuntimeError(
+                    f"Workflow {workflow_name!r} was dispatched without a valid "
+                    "run ID; cannot verify the dispatched run."
+                )
             _wait_for_workflow_run(
                 workflow_name=workflow_name,
                 branch=branch,
                 repo=repo,
-                previous_run_ids=previous_run_ids,
+                run_id=run_id,
                 token=token,
             )
         result = response
@@ -157,43 +169,19 @@ def trigger_workflow(
     return result
 
 
-def _workflow_runs_url(workflow_name, branch, repo):
-    query = urllib.parse.urlencode(
-        {"branch": branch, "event": "workflow_dispatch", "per_page": 20}
-    )
-    return (
-        f"{GITHUB_API_URL}/repos/{repo}/actions/workflows/{workflow_name}/runs?{query}"
-    )
-
-
-def _get_workflow_run_ids(workflow_name, branch, repo, token):
-    response = github_api_get(
-        url=_workflow_runs_url(workflow_name, branch, repo), token=token
-    )
-    return {run["id"] for run in response.get("workflow_runs", [])}
-
-
 def _wait_for_workflow_run(
     workflow_name,
     branch,
     repo,
-    previous_run_ids,
+    run_id,
     token,
     timeout_seconds=600,
 ):
-    url = _workflow_runs_url(workflow_name, branch, repo)
+    url = f"{GITHUB_API_URL}/repos/{repo}/actions/runs/{run_id}"
     deadline = time.monotonic() + timeout_seconds
     while time.monotonic() < deadline:
-        response = github_api_get(url=url, token=token)
-        run = next(
-            (
-                item
-                for item in response.get("workflow_runs", [])
-                if item["id"] not in previous_run_ids
-            ),
-            None,
-        )
-        if run and run.get("status") == "completed":
+        run = github_api_get(url=url, token=token)
+        if run.get("status") == "completed":
             if run.get("conclusion") != "success":
                 raise RuntimeError(
                     f"Workflow {workflow_name!r} failed for branch {branch!r}: "
