@@ -64,6 +64,20 @@ def test_docs_examples_glob_both_workflow_extensions():
     assert 'glob("../examples/*.yaml")' in docs_source
 
 
+def test_draft_release_workflows_serialize_on_the_release_branch():
+    """Both release workflow copies must share a concurrency group across refs."""
+    expected_concurrency = {
+        "group": "draft-release-${{ github.repository }}-release-draft",
+        "cancel-in-progress": False,
+    }
+    for path in (
+        REPOSITORY_ROOT / ".github" / "workflows" / "draft-release.yml",
+        REPOSITORY_ROOT / "examples" / "draft-release.yml",
+    ):
+        workflow = yaml.safe_load(path.read_text())
+        assert workflow["concurrency"] == expected_concurrency
+
+
 def test_build_docker_dispatch_app_token_has_required_permissions():
     """The app token supports publishing and the workflow's repository writes."""
     path = REPOSITORY_ROOT / "examples" / "build-docker-dispatch.yml"
