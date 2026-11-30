@@ -666,11 +666,13 @@ def _get_remote_branch_hash(branch_name: str) -> str | None:
     """Return the commit a remote branch points to."""
     branch_ref = f"refs/heads/{branch_name}"
     output = shell_run(f"git ls-remote origin {shlex.quote(branch_ref)}")
+    branch_hash = None
     for line in output.splitlines():
         parts = line.split(maxsplit=1)
         if len(parts) == 2 and parts[1] == branch_ref:
-            return parts[0]
-    return None
+            branch_hash = parts[0]
+            break
+    return branch_hash
 
 
 def create_release_draft(

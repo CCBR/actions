@@ -187,9 +187,10 @@ def _wait_for_workflow_run(
                     f"Workflow {workflow_name!r} failed for branch {branch!r}: "
                     f"{run.get('html_url', 'run URL unavailable')}"
                 )
-            return run
+            break
         time.sleep(5)
-
-    raise TimeoutError(
-        f"Timed out waiting for workflow {workflow_name!r} on branch {branch!r}"
-    )
+    else:
+        raise TimeoutError(
+            f"Timed out waiting for workflow {workflow_name!r} on branch {branch!r}"
+        )
+    return run
