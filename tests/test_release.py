@@ -1033,6 +1033,24 @@ def test_validate_post_release_files_uses_r_package_paths(tmp_path, monkeypatch)
 
 
 @pytest.mark.parametrize(
+    ("news_version", "valid"),
+    [("0.9.4", True), ("0.9.3", False)],
+)
+def test_validate_post_release_files_supports_plain_text_news_fallback(
+    tmp_path, monkeypatch, news_version, valid
+):
+    (tmp_path / "DESCRIPTION").write_text("Package: mypkg\nVersion: 0.9.4\n")
+    (tmp_path / "NEWS").write_text(f"Changes in version {news_version}\n\nnotes\n")
+    monkeypatch.chdir(tmp_path)
+
+    if valid:
+        assert validate_post_release_files(release_tag="v0.9.4") == "0.9.4"
+    else:
+        with pytest.raises(ValueError, match="latest release heading"):
+            validate_post_release_files(release_tag="v0.9.4")
+
+
+@pytest.mark.parametrize(
     ("release_tag", "version", "heading", "expected"),
     [
         ("v0.9.4", "v0.9.4", "[0.9.4] - 2026-11-25", "0.9.4-dev"),

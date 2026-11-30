@@ -426,6 +426,10 @@ def validate_post_release_files(
         line
         for line in changelog_filepath.read_text().splitlines()
         if line.lstrip().startswith("#")
+        or (
+            use_r_package_structure
+            and re.match(r"^\s*Changes in version\s+v?\d", line, re.IGNORECASE)
+        )
     ]
     if any(dev_header.casefold() in heading.casefold() for heading in headings):
         raise ValueError(
