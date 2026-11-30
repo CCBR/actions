@@ -1,6 +1,7 @@
 ## actions development version
 
 - Wait for the dispatched formatter to succeed before creating release drafts, and fail auto-format on validation, commit, or push errors. (#271, @kelly-sovacool)
+- Preserve spaces in example workflow paths and include literal Dockerfile paths in generated pull requests. (#271, @kelly-sovacool)
 
 ## actions 0.9.4
 
