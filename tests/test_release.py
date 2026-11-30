@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -170,12 +171,15 @@ def test_create_release_draft_allows_missing_or_matching_tag(
     tag_ref = "refs/tags/v1.2.3"
     calls = []
 
-    def fake_shell_run(command):
+    def fake_shell_run(command, **kwargs):
         calls.append(command)
-        if command.startswith("git ls-remote"):
+        if command.startswith("gh api "):
+            assert kwargs == {"concat_output": False}
             if existing_hash is None:
-                return ""
-            return f"{existing_hash}\t{tag_ref}\n"
+                return "[]", ""
+            return json.dumps(
+                [{"ref": tag_ref, "object": {"type": "commit", "sha": existing_hash}}]
+            ), ""
         return "https://github.com/CCBR/actions/releases/tag/v1.2.3"
 
     monkeypatch.setattr("ccbr_actions.release.shell_run", fake_shell_run)
@@ -187,26 +191,143 @@ def test_create_release_draft_allows_missing_or_matching_tag(
 
     assert result == "https://github.com/CCBR/actions/releases/tag/v1.2.3"
     assert len(calls) == 2
-    assert calls[0].startswith("git ls-remote")
+    assert calls[0] == "gh api repos/CCBR/actions/git/matching-refs/tags/v1.2.3"
     assert calls[1].startswith("gh release create v1.2.3")
 
 
 def test_create_release_draft_rejects_stale_tag(monkeypatch):
     calls = []
 
-    def fake_shell_run(command):
+    def fake_shell_run(command, **kwargs):
         calls.append(command)
-        return "deadbeef\trefs/tags/v1.2.3\n"
+        assert kwargs == {"concat_output": False}
+        return json.dumps(
+            [
+                {
+                    "ref": "refs/tags/v1.2.3",
+                    "object": {"type": "commit", "sha": "deadbeef"},
+                }
+            ]
+        ), ""
 
     monkeypatch.setattr("ccbr_actions.release.shell_run", fake_shell_run)
     with pytest.raises(ValueError, match="already points to deadbeef"):
         create_release_draft(
             next_version="v1.2.3",
             release_target="abc123",
-            repo="CCBR/actions",
+            repo="upstream/project",
         )
 
-    assert len(calls) == 1
+    assert calls == ["gh api repos/upstream/project/git/matching-refs/tags/v1.2.3"]
+
+
+@pytest.mark.parametrize("commit_hash", ["abc123", "deadbeef"])
+def test_create_release_draft_peels_annotated_tags(monkeypatch, commit_hash):
+    calls = []
+    api_results = {
+        "gh api repos/upstream/project/git/matching-refs/tags/v1.2.3": [
+            {"ref": "refs/tags/v1.2.3", "object": {"type": "tag", "sha": "outer"}}
+        ],
+        "gh api repos/upstream/project/git/tags/outer": {
+            "object": {"type": "tag", "sha": "inner"}
+        },
+        "gh api repos/upstream/project/git/tags/inner": {
+            "object": {"type": "commit", "sha": commit_hash}
+        },
+    }
+
+    def fake_shell_run(command, **kwargs):
+        calls.append(command)
+        if command in api_results:
+            assert kwargs == {"concat_output": False}
+            return json.dumps(api_results[command]), ""
+        return "https://example.com/release"
+
+    monkeypatch.setattr("ccbr_actions.release.shell_run", fake_shell_run)
+    if commit_hash == "deadbeef":
+        with pytest.raises(ValueError, match="already points to deadbeef"):
+            create_release_draft(
+                next_version="v1.2.3", release_target="abc123", repo="upstream/project"
+            )
+        assert len(calls) == 3
+    else:
+        assert (
+            create_release_draft(
+                next_version="v1.2.3", release_target="abc123", repo="upstream/project"
+            )
+            == "https://example.com/release"
+        )
+        assert len(calls) == 4
+    assert calls[:3] == list(api_results)
+
+
+def test_create_release_draft_ignores_tag_prefix_matches(monkeypatch):
+    def fake_shell_run(command, **kwargs):
+        if command.startswith("gh api "):
+            return json.dumps(
+                [
+                    {
+                        "ref": "refs/tags/v1.2.3-rc1",
+                        "object": {"type": "commit", "sha": "deadbeef"},
+                    }
+                ]
+            ), ""
+        return "https://example.com/release"
+
+    monkeypatch.setattr("ccbr_actions.release.shell_run", fake_shell_run)
+    assert (
+        create_release_draft(
+            next_version="v1.2.3", release_target="abc123", repo="upstream/project"
+        )
+        == "https://example.com/release"
+    )
+
+
+def test_create_release_draft_propagates_tag_lookup_failure(monkeypatch):
+    def fake_shell_run(command, **kwargs):
+        raise subprocess.CalledProcessError(1, command)
+
+    monkeypatch.setattr("ccbr_actions.release.shell_run", fake_shell_run)
+    with pytest.raises(subprocess.CalledProcessError):
+        create_release_draft(
+            next_version="v1.2.3", release_target="abc123", repo="upstream/project"
+        )
+
+
+def test_create_release_draft_rejects_non_commit_tag(monkeypatch):
+    monkeypatch.setattr(
+        "ccbr_actions.release.shell_run",
+        lambda *_args, **_kwargs: (
+            json.dumps(
+                [
+                    {
+                        "ref": "refs/tags/v1.2.3",
+                        "object": {"type": "tree", "sha": "deadbeef"},
+                    }
+                ]
+            ),
+            "",
+        ),
+    )
+    with pytest.raises(ValueError, match="does not resolve to a commit"):
+        create_release_draft(
+            next_version="v1.2.3", release_target="abc123", repo="upstream/project"
+        )
+
+
+@pytest.mark.parametrize("tag_object", [None, {}])
+def test_create_release_draft_rejects_malformed_tag(monkeypatch, tag_object):
+    monkeypatch.setattr(
+        "ccbr_actions.release.shell_run",
+        lambda *_args, **_kwargs: (
+            json.dumps([{"ref": "refs/tags/v1.2.3", "object": tag_object}]),
+            "",
+        ),
+    )
+    with pytest.raises((TypeError, KeyError)):
+        create_release_draft(
+            next_version="v1.2.3", release_target="abc123", repo="upstream/project"
+        )
 
 
 def test_push_release_draft_branch(data_dir_rel):
@@ -1020,10 +1141,17 @@ def test_push_release_draft_branch_non_debug(monkeypatch):
 def test_create_release_draft_non_debug(monkeypatch):
     commands = []
 
-    def fake_shell_run(command):
+    def fake_shell_run(command, **kwargs):
         commands.append(command)
-        if command.startswith("git ls-remote"):
-            return "abc123\trefs/tags/v0.2.0\n"
+        if command.startswith("gh api "):
+            return json.dumps(
+                [
+                    {
+                        "ref": "refs/tags/v0.2.0",
+                        "object": {"type": "commit", "sha": "abc123"},
+                    }
+                ]
+            ), ""
         return "https://example.com/release"
 
     monkeypatch.setattr("ccbr_actions.release.shell_run", fake_shell_run)

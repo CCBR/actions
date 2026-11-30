@@ -2,11 +2,13 @@
 Helpers for drafting releases and cleaning up after releases are published.
 """
 
+import json
 import os
 import re
 import shlex
 import warnings
 from pathlib import Path
+from urllib.parse import quote
 
 import yaml
 from ccbr_tools.shell import shell_run
@@ -770,20 +772,25 @@ git push --set-upstream origin {release_branch}
         shell_run(cmd)
 
 
-def _get_remote_tag_hash(tag_name: str) -> str | None:
-    """Return the commit a remote tag resolves to, including annotated tags."""
+def _get_remote_tag_hash(tag_name: str, repo: str) -> str | None:
+    """Return the commit a repository's tag resolves to, including annotated tags."""
     tag_ref = f"refs/tags/{tag_name}"
-    peeled_ref = f"{tag_ref}^{{}}"
-    output = shell_run(
-        f"git ls-remote origin {shlex.quote(tag_ref)} {shlex.quote(peeled_ref)}"
+    endpoint = f"repos/{repo}/git/matching-refs/tags/{quote(tag_name, safe='/')}"
+    output, _ = shell_run(f"gh api {shlex.quote(endpoint)}", concat_output=False)
+    reference = next(
+        (ref for ref in json.loads(output) if ref["ref"] == tag_ref),
+        None,
     )
-    refs = {}
-    for line in output.splitlines():
-        parts = line.split(maxsplit=1)
-        if len(parts) == 2:
-            sha, ref = parts
-            refs[ref] = sha
-    return refs.get(peeled_ref, refs.get(tag_ref))
+    if reference is None:
+        return None
+    tag = reference["object"]
+    while tag["type"] == "tag":
+        endpoint = f"repos/{repo}/git/tags/{tag['sha']}"
+        output, _ = shell_run(f"gh api {shlex.quote(endpoint)}", concat_output=False)
+        tag = json.loads(output)["object"]
+    if tag["type"] != "commit":
+        raise ValueError(f"Release tag {tag_name!r} does not resolve to a commit.")
+    return tag["sha"]
 
 
 def create_release_draft(
@@ -817,7 +824,7 @@ def create_release_draft(
         print(cmd)
         release_url = ""
     else:
-        existing_tag_hash = _get_remote_tag_hash(next_version)
+        existing_tag_hash = _get_remote_tag_hash(next_version, repo)
         if existing_tag_hash and existing_tag_hash != release_target:
             raise ValueError(
                 f"Release tag {next_version!r} already points to {existing_tag_hash}, "
