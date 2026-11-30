@@ -687,6 +687,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p><strong><code>post-release</code></strong> - Post-release cleanup chores, intended to be triggered by publishing a release</p>
 <p>This action is designed to be triggered by publishing a release. On completion, it will open a pull request to merge post-release clean up chores such as bumping the development version in the version file and changelog. It works best when used in conjunction with <a href="./draft-release"><code>draft-release</code></a> to help automate parts of the release process.</p>
+<p>Before replacing a cleanup branch or changing files, the action checks that the published tag matches the version file, the newest release heading, and any version in <code>CITATION.cff</code>. It also rejects a changelog that still has a development heading. If validation fails, review the release’s target before retrying; the action does not change the published tag.</p>
 <p>The action also approves workflow runs awaiting approval for the cleanup PR, limited to the PR’s current head commit. The <code>github-token</code> input must have <code>actions: write</code> permission, in addition to the permissions needed to commit changes and open a pull request.</p>
 <blockquote class="blockquote">
 <p>[!WARNING] If your repository contains a <code>DESCRIPTION</code> file (i.e.&nbsp;it’s an R package), do <strong>not</strong> run this action via <code>jobs.&lt;job_id&gt;.container: nciccbr/ccbr_actions:...</code>. This action relies on <code>r-lib/actions/setup-r-dependencies</code> to install both <code>cffr</code> and your package’s own dependencies declared in <code>DESCRIPTION</code>; the container only has <code>cffr</code> preinstalled, so your package’s dependencies would be missing. Run on a normal runner (no <code>container</code>) so that step can install everything your package needs.</p>
@@ -696,10 +697,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="usage">Usage</h2>
 <p>Required files:</p>
 <ul>
-<li><code>CHANGELOG.md</code> - a changelog or news file with entries in reverse chronological order. The newest entry should contain “development header”.</li>
-<li><code>VERSION</code> - a single-source version file.</li>
+<li><code>CHANGELOG.md</code> - a changelog or news file with entries in reverse chronological order. Its newest release heading must match the published tag.</li>
+<li><code>VERSION</code> - a single-source version file matching the published tag.</li>
 <li><code>CITATION.cff</code> - a citation file. (optional)</li>
 </ul>
+<p>For R packages, <code>NEWS.md</code> (or <code>NEWS</code>) and <code>DESCRIPTION</code> are used instead. Dry-run mode prints commands without validating release metadata.</p>
 <section id="basic-example" class="level3">
 <h3 class="anchored" data-anchor-id="basic-example">Basic example</h3>
 <p><a href=".https://github.com/CCBR/actions/blob/main/examples/post-release.yml">post-release.yml</a></p>

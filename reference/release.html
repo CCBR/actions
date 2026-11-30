@@ -690,6 +690,7 @@ window.Quarto = {
   <li><a href="#ccbr_actions.release.push_release_draft_branch" id="toc-ccbr_actions.release.push_release_draft_branch" class="nav-link" data-scroll-target="#ccbr_actions.release.push_release_draft_branch">push_release_draft_branch</a></li>
   <li><a href="#ccbr_actions.release.regenerate_citation_from_description" id="toc-ccbr_actions.release.regenerate_citation_from_description" class="nav-link" data-scroll-target="#ccbr_actions.release.regenerate_citation_from_description">regenerate_citation_from_description</a></li>
   <li><a href="#ccbr_actions.release.set_release_version" id="toc-ccbr_actions.release.set_release_version" class="nav-link" data-scroll-target="#ccbr_actions.release.set_release_version">set_release_version</a></li>
+  <li><a href="#ccbr_actions.release.validate_post_release_files" id="toc-ccbr_actions.release.validate_post_release_files" class="nav-link" data-scroll-target="#ccbr_actions.release.validate_post_release_files">validate_post_release_files</a></li>
   <li><a href="#ccbr_actions.release.write_description_version" id="toc-ccbr_actions.release.write_description_version" class="nav-link" data-scroll-target="#ccbr_actions.release.write_description_version">write_description_version</a></li>
   <li><a href="#ccbr_actions.release.write_lines" id="toc-ccbr_actions.release.write_lines" class="nav-link" data-scroll-target="#ccbr_actions.release.write_lines">write_lines</a></li>
   </ul></li>
@@ -767,10 +768,14 @@ window.Quarto = {
 <td>Set the next release version for GitHub Actions based on manual input or conventional commit history.</td>
 </tr>
 <tr class="odd">
+<td><a href="#ccbr_actions.release.validate_post_release_files">validate_post_release_files</a></td>
+<td>Validate release metadata before preparing post-release changes.</td>
+</tr>
+<tr class="even">
 <td><a href="#ccbr_actions.release.write_description_version">write_description_version</a></td>
 <td>Update Version in an R DESCRIPTION file.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#ccbr_actions.release.write_lines">write_lines</a></td>
 <td>Write lines to a file or return them as a string for debugging.</td>
 </tr>
@@ -1533,16 +1538,118 @@ window.Quarto = {
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> set_release_version(next_version_manual<span class="op">=</span><span class="st">"1.2.0"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
-<section id="ccbr_actions.release.write_description_version" class="level3">
-<h3 class="anchored" data-anchor-id="ccbr_actions.release.write_description_version">write_description_version</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>release.write_description_version(</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    description_filepath<span class="op">=</span><span class="st">'DESCRIPTION'</span>,</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    version<span class="op">=</span><span class="st">'0.0.0'</span>,</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    debug<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Update Version in an R DESCRIPTION file.</p>
+<section id="ccbr_actions.release.validate_post_release_files" class="level3">
+<h3 class="anchored" data-anchor-id="ccbr_actions.release.validate_post_release_files">validate_post_release_files</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>release.validate_post_release_files(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    release_tag,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    changelog_filepath<span class="op">=</span><span class="st">'CHANGELOG.md'</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    version_filepath<span class="op">=</span><span class="st">'VERSION'</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    citation_filepath<span class="op">=</span><span class="st">'CITATION.cff'</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    description_filepath<span class="op">=</span><span class="st">'DESCRIPTION'</span>,</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    dev_header<span class="op">=</span><span class="st">'development version'</span>,</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Validate release metadata before preparing post-release changes.</p>
+<p>The version file, latest versioned changelog heading, and any citation version must match the published tag. An existing development heading indicates that the tag does not contain a prepared release.</p>
 <section id="parameters-11" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-11">Parameters</h4>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>release_tag</td>
+<td><a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></td>
+<td>The published release tag.</td>
+<td><em>required</em></td>
+</tr>
+<tr class="even">
+<td>changelog_filepath</td>
+<td><a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | <a href="https://docs.python.org/3/library/os.html#module-os">os</a>.<a href="https://docs.python.org/3/library/os.html#os.PathLike">PathLike</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>]</td>
+<td>Path to the changelog or news file.</td>
+<td><code>'CHANGELOG.md'</code></td>
+</tr>
+<tr class="odd">
+<td>version_filepath</td>
+<td><a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | <a href="https://docs.python.org/3/library/os.html#module-os">os</a>.<a href="https://docs.python.org/3/library/os.html#os.PathLike">PathLike</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>]</td>
+<td>Path to the version file.</td>
+<td><code>'VERSION'</code></td>
+</tr>
+<tr class="even">
+<td>citation_filepath</td>
+<td><a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | <a href="https://docs.python.org/3/library/os.html#module-os">os</a>.<a href="https://docs.python.org/3/library/os.html#os.PathLike">PathLike</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>]</td>
+<td>Path to the optional citation file.</td>
+<td><code>'CITATION.cff'</code></td>
+</tr>
+<tr class="odd">
+<td>description_filepath</td>
+<td><a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | <a href="https://docs.python.org/3/library/os.html#module-os">os</a>.<a href="https://docs.python.org/3/library/os.html#os.PathLike">PathLike</a>[<a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>]</td>
+<td>Path to the R DESCRIPTION file.</td>
+<td><code>'DESCRIPTION'</code></td>
+</tr>
+<tr class="even">
+<td>dev_header</td>
+<td><a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></td>
+<td>Text identifying the development changelog heading.</td>
+<td><code>'development version'</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="returns-8" class="level4 doc-section doc-section-returns">
+<h4 class="doc-section doc-section-returns anchored" data-anchor-id="returns-8">Returns</h4>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>str</td>
+<td><a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></td>
+<td>The release version without a leading <code>v</code>.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="raises-4" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-4">Raises</h4>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td><a href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></td>
+<td>If the release tag or its metadata does not match.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="ccbr_actions.release.write_description_version" class="level3">
+<h3 class="anchored" data-anchor-id="ccbr_actions.release.write_description_version">write_description_version</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>release.write_description_version(</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    description_filepath<span class="op">=</span><span class="st">'DESCRIPTION'</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    version<span class="op">=</span><span class="st">'0.0.0'</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    debug<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Update Version in an R DESCRIPTION file.</p>
+<section id="parameters-12" class="level4 doc-section doc-section-parameters">
+<h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-12">Parameters</h4>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -1577,7 +1684,7 @@ window.Quarto = {
 </section>
 <section id="ccbr_actions.release.write_lines" class="level3">
 <h3 class="anchored" data-anchor-id="ccbr_actions.release.write_lines">write_lines</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>release.write_lines(filepath, lines, debug<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>release.write_lines(filepath, lines, debug<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <pre><code>Write lines to a file or return them as a string for debugging.
 
 This function writes the provided lines to a specified file. If debugging is enabled,
