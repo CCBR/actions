@@ -56,15 +56,17 @@ jobs:
           context_dir="${repo_name}/${docker_image_name}"
           new_branch="update-${docker_image_name}-${docker_image_tag}"
 
-          echo "owner_repo=$owner_repo" >> $GITHUB_OUTPUT
-          echo "ref=$ref" >> $GITHUB_OUTPUT
-          echo "repo_name=$repo_name" >> $GITHUB_OUTPUT
-          echo "src_dockerfile_path=$dockerfile_path" >> $GITHUB_OUTPUT
-          echo "new_dockerfile_path=$context_dir/Dockerfile.$docker_image_tag" >> $GITHUB_OUTPUT
-          echo "docker_image_name=$docker_image_name" >> $GITHUB_OUTPUT
-          echo "docker_image_tag=$docker_image_tag" >> $GITHUB_OUTPUT
-          echo "context_dir=$context_dir" >> $GITHUB_OUTPUT
-          echo "new_branch=$new_branch" >> $GITHUB_OUTPUT
+          {
+            echo "owner_repo=$owner_repo"
+            echo "ref=$ref"
+            echo "repo_name=$repo_name"
+            echo "src_dockerfile_path=$dockerfile_path"
+            echo "new_dockerfile_path=$context_dir/Dockerfile.$docker_image_tag"
+            echo "docker_image_name=$docker_image_name"
+            echo "docker_image_tag=$docker_image_tag"
+            echo "context_dir=$context_dir"
+            echo "new_branch=$new_branch"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Generate a token
         id: generate-token
@@ -145,7 +147,7 @@ jobs:
           GITHUB_TOKEN: ${{ steps.generate-token.outputs.token }}
         run: |
           gh pr create \
-            --title "feat: add/update Dockerfile for ${{ env.DOCKER_IMAGE_NAME }}:${{ env.DOCKER_IMAGE_TAG }}" \
-            --body "Adds a Dockerfile located at `${{ env.DOCKERFILE_PATH }}`." \
+            --title "feat: add/update Dockerfile for ${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}" \
+            --body "Adds a Dockerfile located at \`${DOCKERFILE_PATH}\`." \
             --reviewer @CCBR/AdminTeam \
             || echo "PR unsuccessful"
