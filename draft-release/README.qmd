@@ -24,8 +24,13 @@ targeting the final formatted commit. The provided token needs the `actions: wri
 permission to dispatch and monitor the formatter.
 
 Existing repositories should update `.github/workflows/auto-format.yml` from the
-[current example](../examples/auto-format.yml). Older copies may report success
-even when formatting or pushing fails.
+[current example](../examples/auto-format.yml). Older copies may fail when
+dispatched or report success even when formatting or pushing fails.
+
+Also update `.github/workflows/draft-release.yml` from the
+[current example](../examples/draft-release.yml) to serialize preparations across
+source branches. All workflows targeting the same draft branch must share its
+concurrency group. GitHub replaces an existing pending run when a newer run is queued.
 
 After the workflow completes, navigate to the Releases page on GitHub and ensure
 everything looks correct, then publish the release when you're ready.

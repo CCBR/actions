@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import requests
 import yaml
 from ccbr_tools.shell import exec_in_context
 
@@ -99,7 +100,7 @@ def test_trigger_workflow_waits_for_new_run(monkeypatch):
     get_calls = []
     post_calls = []
 
-    def fake_github_api_get(url, token):
+    def fake_github_api_get(url, token, timeout):
         get_calls.append((url, token))
         return next(responses)
 
@@ -153,7 +154,7 @@ def test_trigger_workflow_does_not_switch_to_an_interleaved_run(monkeypatch):
     )
     observed_ids = []
 
-    def fake_github_api_get(url, token):
+    def fake_github_api_get(url, token, timeout):
         run_id = int(url.rsplit("/", 1)[1])
         observed_ids.append(run_id)
         return next(responses)[run_id]
@@ -249,6 +250,60 @@ def test_wait_for_workflow_run_times_out():
             token="action-token",
             timeout_seconds=0,
         )
+
+
+def test_wait_for_workflow_run_limits_requests_and_sleeps(monkeypatch):
+    clock = [100]
+    request_timeouts = []
+    sleeps = []
+
+    def monotonic():
+        return clock[0]
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        clock[0] += seconds
+
+    def get_run(url, token, timeout):
+        request_timeouts.append(timeout)
+        clock[0] += 3
+        return {"status": "in_progress"}
+
+    monkeypatch.setattr(
+        "ccbr_actions.actions.time", SimpleNamespace(monotonic=monotonic, sleep=sleep)
+    )
+    monkeypatch.setattr("ccbr_actions.actions.github_api_get", get_run)
+
+    with pytest.raises(TimeoutError, match="Timed out waiting"):
+        _wait_for_workflow_run(
+            workflow_name="auto-format.yml",
+            branch="release-draft",
+            repo="CCBR/actions",
+            run_id=11,
+            token="action-token",
+            timeout_seconds=4,
+        )
+
+    assert request_timeouts == [4]
+    assert sleeps == [1]
+
+
+def test_wait_for_workflow_run_reports_request_timeout(monkeypatch):
+    def get_run(url, token, timeout):
+        raise requests.Timeout("no response")
+
+    monkeypatch.setattr("ccbr_actions.actions.github_api_get", get_run)
+
+    with pytest.raises(TimeoutError, match="Timed out waiting") as exc_info:
+        _wait_for_workflow_run(
+            workflow_name="auto-format.yml",
+            branch="release-draft",
+            repo="CCBR/actions",
+            run_id=11,
+            token="action-token",
+        )
+
+    assert isinstance(exc_info.value.__cause__, requests.Timeout)
 
 
 WORKFLOW_FILES = (".github/workflows/auto-format.yml", "examples/auto-format.yml")

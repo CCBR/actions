@@ -179,8 +179,14 @@ def _wait_for_workflow_run(
 ):
     url = f"{GITHUB_API_URL}/repos/{repo}/actions/runs/{run_id}"
     deadline = time.monotonic() + timeout_seconds
-    while time.monotonic() < deadline:
-        run = github_api_get(url=url, token=token)
+    remaining = deadline - time.monotonic()
+    while remaining > 0:
+        try:
+            run = github_api_get(url=url, token=token, timeout=remaining)
+        except requests.Timeout as exc:
+            raise TimeoutError(
+                f"Timed out waiting for workflow {workflow_name!r} on branch {branch!r}"
+            ) from exc
         if run.get("status") == "completed":
             if run.get("conclusion") != "success":
                 raise RuntimeError(
@@ -188,7 +194,10 @@ def _wait_for_workflow_run(
                     f"{run.get('html_url', 'run URL unavailable')}"
                 )
             break
-        time.sleep(5)
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            time.sleep(min(5, remaining))
+        remaining = deadline - time.monotonic()
     else:
         raise TimeoutError(
             f"Timed out waiting for workflow {workflow_name!r} on branch {branch!r}"

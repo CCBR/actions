@@ -64,6 +64,28 @@ def test_docs_examples_glob_both_workflow_extensions():
     assert 'glob("../examples/*.yaml")' in docs_source
 
 
+def test_auto_format_example_supports_manual_dispatch():
+    """Manual dispatches must avoid push/PR-only change detection and update metadata."""
+    workflow = yaml.safe_load(
+        (REPOSITORY_ROOT / "examples" / "auto-format.yml").read_text()
+    )
+    steps = workflow["jobs"]["auto-format"]["steps"]
+    changed_files = next(step for step in steps if step.get("id") == "changed-files")
+    convert_citation = next(
+        step
+        for step in steps
+        if step.get("uses", "").startswith(
+            "citation-file-format/cffconvert-github-action@"
+        )
+    )
+    assert changed_files["if"] == "${{ github.event_name != 'workflow_dispatch' }}"
+    assert convert_citation["if"] == (
+        "${{ hashFiles('CITATION.cff') != '' && "
+        "(github.event_name == 'workflow_dispatch' || "
+        "steps.changed-files.outputs.matched_files != '') }}"
+    )
+
+
 def test_draft_release_workflows_serialize_on_the_release_branch():
     """Both release workflow copies must share a concurrency group across refs."""
     expected_concurrency = {

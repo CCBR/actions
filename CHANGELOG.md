@@ -1,7 +1,7 @@
 ## actions development version
 
 - Serialize draft-release workflows across refs to prevent concurrent preparations from overwriting one another. (#271, @kelly-sovacool)
-- Wait for the dispatched formatter to succeed before creating release drafts, and fail auto-format on validation, commit, or push errors. (#271, @kelly-sovacool)
+- Wait for the dispatched formatter to succeed before creating release drafts, and make the example auto-format workflow handle dispatches and fail on validation, commit, or push errors. (#271, @kelly-sovacool)
 - Preserve spaces in example workflow paths and include literal Dockerfile paths in generated pull requests. (#271, @kelly-sovacool)
 
 ## actions 0.9.4
