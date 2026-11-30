@@ -92,6 +92,10 @@ permissions:
   pull-requests: write
   actions: write
 
+concurrency:
+  group: draft-release-${{ github.repository }}-release-draft
+  cancel-in-progress: false
+
 jobs:
   draft-release:
     runs-on: ubuntu-latest
