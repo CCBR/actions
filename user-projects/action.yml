@@ -80,7 +80,7 @@ runs:
       run: |
         echo "GITHUB_TOKEN=${{ inputs.github-token }}" >> $GITHUB_ENV
 
-    - uses: actions/add-to-project@v2.0.0
+    - uses: actions/add-to-project@v2.0.1
       if: ${{ steps.metadata.outputs[inputs.username] != '' }}
       with:
         project-url: ${{ steps.metadata.outputs[inputs.username] }}
