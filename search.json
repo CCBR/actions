@@ -4,7 +4,7 @@
     "href": "cite.html",
     "title": "CCBR actions",
     "section": "",
-    "text": "Please cite this software if you use it in a publication:\n\nSovacool K. and Koparde V. (2026). CCBR actions: GitHub Actions for CCBR repos (version v0.9.4). DOI: 10.5281/zenodo.13761059 URL: https://ccbr.github.io/actions/\n\n\nBibtex entry\n@misc{YourReferenceHere,\nauthor = {Sovacool, Kelly and Koparde, Vishal},\ndoi = {10.5281/zenodo.13761059},\nmonth = {11},\ntitle = {CCBR actions: GitHub Actions for CCBR repos},\nurl = {https://ccbr.github.io/actions/},\nyear = {2026}\n}",
+    "text": "Please cite this software if you use it in a publication:\n\nSovacool K. and Koparde V. (2026). CCBR actions: GitHub Actions for CCBR repos (version v0.9.5). DOI: 10.5281/zenodo.13761059 URL: https://ccbr.github.io/actions/\n\n\nBibtex entry\n@misc{YourReferenceHere,\nauthor = {Sovacool, Kelly and Koparde, Vishal},\ndoi = {10.5281/zenodo.13761059},\nmonth = {12},\ntitle = {CCBR actions: GitHub Actions for CCBR repos},\nurl = {https://ccbr.github.io/actions/},\nyear = {2026}\n}",
     "crumbs": [
       "Project information",
       "Citation"
@@ -1079,8 +1079,8 @@
     ]
   },
   {
-    "objectID": "CHANGELOG.html#actions-development-version",
-    "href": "CHANGELOG.html#actions-development-version",
+    "objectID": "CHANGELOG.html#actions-0.9.5",
+    "href": "CHANGELOG.html#actions-0.9.5",
     "title": "CCBR actions",
     "section": "",
     "text": "Serialize draft-release workflows across refs to prevent concurrent preparations from overwriting one another. (#271, @kelly-sovacool)\nWait for the dispatched formatter to succeed before creating release drafts, and make the example auto-format workflow handle dispatches and fail on validation, commit, or push errors. (#271, @kelly-sovacool)\nPrevent a draft release from using a pre-existing tag that points to a different commit. (#270, @kelly-sovacool)\nPrevent post-release cleanup when release metadata is inconsistent or NEWS contains an unreleased development heading. (#270, @kelly-sovacool)\nAllow post-release cleanup for R packages using plain-text NEWS release headings. (#270, @kelly-sovacool)",
