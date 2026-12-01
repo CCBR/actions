@@ -61,9 +61,17 @@ jobs:
         uses: pre-commit/action@v3.0.1
         continue-on-error: true
 
+      - name: Validate formatting
+        run: pre-commit run --all-files
+
       - name: commit & push
         run: |
           git config --global user.name "CCBR-bot"
           git config --global user.email "258092125+ccbr-bot@users.noreply.github.com"
           git add .
-          git commit -m "ci: 🤖 render readme & format everything with pre-commit" && git push || echo "nothing to commit"
+          if git diff --cached --quiet; then
+            echo "No formatting changes to commit"
+          else
+            git commit -m "ci: 🤖 render readme & format everything with pre-commit"
+            git push
+          fi

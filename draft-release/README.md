@@ -9,8 +9,21 @@ triggered workflow to draft a release.
 
 This action checks out the latest commit in the branch you run the
 workflow from, updates files (including `CHANGELOG.md`, `VERSION`,
-`CITATION.cff`, and `codemeta.json`), and then creates a draft release
-with the new version and changelog entry.
+`CITATION.cff`, and `codemeta.json`), then runs the auto-format workflow
+to completion and creates a draft release targeting the final formatted
+commit. The provided token needs the `actions: write` permission to
+dispatch and monitor the formatter.
+
+Existing repositories should update `.github/workflows/auto-format.yml`
+from the [current example](../examples/auto-format.yml). Older copies
+may fail when dispatched or report success even when formatting or
+pushing fails.
+
+Also update `.github/workflows/draft-release.yml` from the [current
+example](../examples/draft-release.yml) to serialize preparations across
+source branches. All workflows targeting the same draft branch must
+share its concurrency group. GitHub replaces an existing pending run
+when a newer run is queued.
 
 After the workflow completes, navigate to the Releases page on GitHub
 and ensure everything looks correct. Before publishing, confirm that the
@@ -91,6 +104,10 @@ permissions:
   pull-requests: write
   actions: write
 
+concurrency:
+  group: draft-release-${{ github.repository }}-release-draft
+  cancel-in-progress: false
+
 jobs:
   draft-release:
     runs-on: ubuntu-latest
@@ -136,8 +153,8 @@ steps:
 - `version-tag`: Semantic version tag for next release. If not provided,
   it will be determined based on conventional commit history. Example:
   v2.5.11.
-- `github-token`: GitHub Actions token (e.g. github.token).
-  **Required.**
+- `github-token`: GitHub Actions token (e.g. github.token) with actions:
+  write permission. **Required.**
 - `ccbr-actions-version`: The version of ccbr_actions to install when
   running outside the ccbr_actions container. **Required.** Default:
   `latest`.

@@ -39,13 +39,16 @@ jobs:
 
       - id: changed-files
         name: Check changed files
+        if: ${{ github.event_name != 'workflow_dispatch' }}
         uses: knu/changed-files@v1
         with:
           paths: |
             CITATION.cff
 
       - uses: citation-file-format/cffconvert-github-action@2.0.0
-        if: ${{ hashFiles('CITATION.cff') != '' && steps.changed-files.outputs.matched_files != '' }}
+        if: >-
+          ${{ hashFiles('CITATION.cff') != '' &&
+          (github.event_name == 'workflow_dispatch' || steps.changed-files.outputs.matched_files != '') }}
         with:
           args: "--format codemeta --outfile codemeta.json"
 
@@ -53,8 +56,15 @@ jobs:
         uses: pre-commit/action@v3.0.1
         continue-on-error: true
 
+      - name: Validate formatting
+        run: pre-commit run --all-files
+
       - name: commit & push
         run: |
           git add .
-          git commit -m "ci: 🤖 auto-format" || echo "nothing to commit"
-          git push || echo "nothing to push"
+          if git diff --cached --quiet; then
+            echo "No formatting changes to commit"
+          else
+            git commit -m "ci: 🤖 auto-format"
+            git push
+          fi

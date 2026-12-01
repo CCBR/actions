@@ -19,7 +19,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: draft-release-${{ github.repository }}-release-draft
   cancel-in-progress: false
 
 jobs:

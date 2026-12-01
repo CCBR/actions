@@ -4,12 +4,13 @@ Download and use GitHub Actions workflow files.
 
 import os
 import pathlib
+import time
 import uuid
 import warnings
 
 import requests
 
-from .github import GITHUB_API_URL, github_api_headers, github_api_post
+from .github import GITHUB_API_URL, github_api_get, github_api_headers, github_api_post
 from .util import path_resolve
 from .versions import get_latest_release_tag
 
@@ -101,7 +102,14 @@ def use_github_action(name, ref=None, url=None, save_as=None, repo="CCBR/actions
         )
 
 
-def trigger_workflow(workflow_name, branch, repo, inputs=None, debug=False):
+def trigger_workflow(
+    workflow_name,
+    branch,
+    repo,
+    inputs=None,
+    debug=False,
+    wait_for_completion=False,
+):
     """
     Trigger a GitHub Actions workflow.
 
@@ -111,17 +119,87 @@ def trigger_workflow(workflow_name, branch, repo, inputs=None, debug=False):
         repo (str): The GitHub repository to trigger the workflow in.
     """
     url = f"{GITHUB_API_URL}/repos/{repo}/actions/workflows/{workflow_name}/dispatches"
-    token = os.environ.get("GITHUB_TOKEN")
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     headers = github_api_headers(token=token)
     data = {"ref": branch}
     if inputs and isinstance(inputs, dict):
         data.update(inputs)
+    if wait_for_completion:
+        data["return_run_details"] = True
     result = None
     if not debug:
         response = github_api_post(url=url, token=token, json=data)
-        if response.status_code != 204:
+        if response.status_code not in (200, 204):
             warnings.warn(f"Failed to trigger workflow:\n{response.text}")
+            if wait_for_completion:
+                raise RuntimeError(
+                    f"Failed to trigger workflow {workflow_name!r}: "
+                    f"HTTP {response.status_code}"
+                )
+        elif wait_for_completion:
+            if response.status_code != 200:
+                raise RuntimeError(
+                    f"Workflow {workflow_name!r} was dispatched without a run ID; "
+                    "cannot verify the dispatched run."
+                )
+            try:
+                dispatch = response.json()
+            except ValueError as exc:
+                raise RuntimeError(
+                    f"Workflow {workflow_name!r} returned an invalid dispatch response."
+                ) from exc
+            run_id = (
+                dispatch.get("workflow_run_id") if isinstance(dispatch, dict) else None
+            )
+            if not isinstance(run_id, int) or isinstance(run_id, bool) or run_id <= 0:
+                raise RuntimeError(
+                    f"Workflow {workflow_name!r} was dispatched without a valid "
+                    "run ID; cannot verify the dispatched run."
+                )
+            _wait_for_workflow_run(
+                workflow_name=workflow_name,
+                branch=branch,
+                repo=repo,
+                run_id=run_id,
+                token=token,
+            )
         result = response
     else:
         result = url, headers, data
     return result
+
+
+def _wait_for_workflow_run(
+    workflow_name,
+    branch,
+    repo,
+    run_id,
+    token,
+    timeout_seconds=600,
+):
+    url = f"{GITHUB_API_URL}/repos/{repo}/actions/runs/{run_id}"
+    deadline = time.monotonic() + timeout_seconds
+    remaining = deadline - time.monotonic()
+    while remaining > 0:
+        try:
+            run = github_api_get(url=url, token=token, timeout=remaining)
+        except requests.Timeout as exc:
+            raise TimeoutError(
+                f"Timed out waiting for workflow {workflow_name!r} on branch {branch!r}"
+            ) from exc
+        if run.get("status") == "completed":
+            if run.get("conclusion") != "success":
+                raise RuntimeError(
+                    f"Workflow {workflow_name!r} failed for branch {branch!r}: "
+                    f"{run.get('html_url', 'run URL unavailable')}"
+                )
+            break
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            time.sleep(min(5, remaining))
+        remaining = deadline - time.monotonic()
+    else:
+        raise TimeoutError(
+            f"Timed out waiting for workflow {workflow_name!r} on branch {branch!r}"
+        )
+    return run
