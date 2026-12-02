@@ -105,7 +105,7 @@ jobs:
   maintain-milestones:
     runs-on: ubuntu-latest
     steps:
-      - uses: CCBR/actions/maintain-milestones@v0.8.3
+      - uses: CCBR/actions/maintain-milestones@v0.9.3
         with:
           github-token: ${{ secrets.repo_token || '' }}
           owner: ${{ inputs.owner }}
