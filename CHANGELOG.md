@@ -1,5 +1,7 @@
 ## actions development version
 
+## actions 0.9.5
+
 - Serialize draft-release workflows across refs to prevent concurrent preparations from overwriting one another. (#271, @kelly-sovacool)
 - Wait for the dispatched formatter to succeed before creating release drafts, and make the example auto-format workflow handle dispatches and fail on validation, commit, or push errors. (#271, @kelly-sovacool)
 - Prevent a draft release from using a pre-existing tag that points to a different commit. (#270, @kelly-sovacool)
