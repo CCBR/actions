@@ -91,6 +91,8 @@ def test_trigger_workflow_uses_gh_token(monkeypatch, recwarn, status_code):
 
 def test_trigger_workflow_waits_for_new_run(monkeypatch):
     monkeypatch.setenv("GH_TOKEN", "action-token")
+    not_found = requests.Response()
+    not_found.status_code = 404
     responses = iter(
         [
             {"id": 11, "status": "in_progress"},
@@ -102,6 +104,8 @@ def test_trigger_workflow_waits_for_new_run(monkeypatch):
 
     def fake_github_api_get(url, token, timeout):
         get_calls.append((url, token))
+        if len(get_calls) == 1:
+            not_found.raise_for_status()
         return next(responses)
 
     def fake_github_api_post(url, token, json):
@@ -128,6 +132,7 @@ def test_trigger_workflow_waits_for_new_run(monkeypatch):
         )
     ]
     assert get_calls == [
+        ("https://api.github.com/repos/CCBR/actions/actions/runs/11", "action-token"),
         ("https://api.github.com/repos/CCBR/actions/actions/runs/11", "action-token"),
         ("https://api.github.com/repos/CCBR/actions/actions/runs/11", "action-token"),
     ]
@@ -250,6 +255,37 @@ def test_wait_for_workflow_run_times_out():
             token="action-token",
             timeout_seconds=0,
         )
+
+
+@pytest.mark.parametrize(
+    "status_codes",
+    [[403], [200, 404], [404] * 7],
+    ids=["forbidden", "not-found-after-visible", "never-visible"],
+)
+def test_wait_for_workflow_run_propagates_http_errors(monkeypatch, status_codes):
+    statuses = iter(status_codes)
+    sleeps = []
+
+    def get_run(url, token, timeout):
+        response = requests.Response()
+        response.status_code = next(statuses)
+        response.raise_for_status()
+        return {"status": "in_progress"}
+
+    monkeypatch.setattr("ccbr_actions.actions.github_api_get", get_run)
+    monkeypatch.setattr("ccbr_actions.actions.time.sleep", sleeps.append)
+
+    with pytest.raises(requests.HTTPError) as exc_info:
+        _wait_for_workflow_run(
+            workflow_name="auto-format.yml",
+            branch="release-draft",
+            repo="CCBR/actions",
+            run_id=11,
+            token="action-token",
+        )
+
+    assert exc_info.value.response.status_code == status_codes[-1]
+    assert sleeps == [5] * (len(status_codes) - 1)
 
 
 def test_wait_for_workflow_run_limits_requests_and_sleeps(monkeypatch):

@@ -117,6 +117,8 @@ def trigger_workflow(
         workflow_name (str): The name of the workflow to trigger.
         branch (str): The branch to trigger the workflow on.
         repo (str): The GitHub repository to trigger the workflow in.
+        wait_for_completion (bool, optional): Wait for the dispatched run to
+            succeed, briefly retrying while GitHub makes it visible. Defaults to False.
     """
     url = f"{GITHUB_API_URL}/repos/{repo}/actions/workflows/{workflow_name}/dispatches"
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
@@ -179,6 +181,7 @@ def _wait_for_workflow_run(
 ):
     url = f"{GITHUB_API_URL}/repos/{repo}/actions/runs/{run_id}"
     deadline = time.monotonic() + timeout_seconds
+    not_found_retries = 6
     remaining = deadline - time.monotonic()
     while remaining > 0:
         try:
@@ -187,13 +190,24 @@ def _wait_for_workflow_run(
             raise TimeoutError(
                 f"Timed out waiting for workflow {workflow_name!r} on branch {branch!r}"
             ) from exc
-        if run.get("status") == "completed":
-            if run.get("conclusion") != "success":
-                raise RuntimeError(
-                    f"Workflow {workflow_name!r} failed for branch {branch!r}: "
-                    f"{run.get('html_url', 'run URL unavailable')}"
-                )
-            break
+        except requests.HTTPError as exc:
+            # Dispatch can return the run ID before GitHub serves its status.
+            if (
+                not_found_retries == 0
+                or exc.response is None
+                or exc.response.status_code != 404
+            ):
+                raise
+            not_found_retries -= 1
+        else:
+            not_found_retries = 0
+            if run.get("status") == "completed":
+                if run.get("conclusion") != "success":
+                    raise RuntimeError(
+                        f"Workflow {workflow_name!r} failed for branch {branch!r}: "
+                        f"{run.get('html_url', 'run URL unavailable')}"
+                    )
+                break
         remaining = deadline - time.monotonic()
         if remaining > 0:
             time.sleep(min(5, remaining))
