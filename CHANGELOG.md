@@ -1,5 +1,7 @@
 ## actions development version
 
+- Fix `draft-release` failing when GitHub briefly reports a newly dispatched formatter run as not found. (#275, @kelly-sovacool)
+
 ## actions 0.9.5
 
 - Serialize draft-release workflows across refs to prevent concurrent preparations from overwriting one another. (#271, @kelly-sovacool)
