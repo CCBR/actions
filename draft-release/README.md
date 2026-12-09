@@ -16,9 +16,8 @@ dispatch and monitor the formatter. If GitHub has not made the
 dispatched run visible yet, the action briefly retries the status check
 without dispatching another run. The action checks the formatter’s
 status every 15 seconds and fails if it has not finished within 30
-minutes. If the repository has no
-`.github/workflows/auto-format.yml`, the action skips formatting and
-targets the pushed release branch.
+minutes. If the repository has no `.github/workflows/auto-format.yml`,
+the action skips formatting and targets the pushed release branch.
 
 Existing repositories should update `.github/workflows/auto-format.yml`
 from the [current example](../examples/auto-format.yml). Older copies
