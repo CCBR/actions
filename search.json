@@ -1068,22 +1068,11 @@
     ]
   },
   {
-    "objectID": "CHANGELOG.html",
-    "href": "CHANGELOG.html",
-    "title": "CCBR actions",
-    "section": "",
-    "text": "Fix draft-release failing when GitHub briefly reports a newly dispatched formatter run as not found, and wait up to 30 minutes for slow formatter runs. (#275, @kelly-sovacool)\nFix draft-release failing in repositories without an auto-format.yml workflow; formatting is now skipped if the workflow doesn’t exist. (#275, @kelly-sovacool)",
-    "crumbs": [
-      "Project information",
-      "Changelog"
-    ]
-  },
-  {
     "objectID": "CHANGELOG.html#actions-0.9.6",
     "href": "CHANGELOG.html#actions-0.9.6",
     "title": "CCBR actions",
-    "section": "",
-    "text": "Fix draft-release failing when GitHub briefly reports a newly dispatched formatter run as not found, and wait up to 30 minutes for slow formatter runs. (#275, @kelly-sovacool)\nFix draft-release failing in repositories without an auto-format.yml workflow; formatting is now skipped if the workflow doesn’t exist. (#275, @kelly-sovacool)",
+    "section": "actions 0.9.6",
+    "text": "actions 0.9.6\n\nFix draft-release failing when GitHub briefly reports a newly dispatched formatter run as not found, and wait up to 30 minutes for slow formatter runs. (#275, @kelly-sovacool)\nFix draft-release failing in repositories without an auto-format.yml workflow; formatting is now skipped if the workflow doesn’t exist. (#275, @kelly-sovacool)",
     "crumbs": [
       "Project information",
       "Changelog"
