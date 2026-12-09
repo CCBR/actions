@@ -719,7 +719,7 @@ def test_prepare_draft_release_r_package_first_release(
     ("failure", "message"),
     [
         ("dispatch", "boom"),
-        ("missing_branch", "missing after auto-format"),
+        ("missing_branch", "missing from the remote"),
     ],
 )
 def test_prepare_draft_release_fails_if_autoformat_not_ready(
@@ -734,6 +734,8 @@ def test_prepare_draft_release_fails_if_autoformat_not_ready(
     )
     version_file.write_text("0.1.0\n")
     citation_file.write_text((data_dir / "CITATION.cff").read_text())
+    _write_auto_format_workflow(tmp_path)
+    monkeypatch.chdir(tmp_path)
 
     monkeypatch.setattr("ccbr_actions.release.precommit_run", lambda *_: None)
     monkeypatch.setattr(
@@ -779,8 +781,15 @@ def test_prepare_draft_release_fails_if_autoformat_not_ready(
     assert create_release_calls == []
 
 
+def _write_auto_format_workflow(repo_dir):
+    workflow = repo_dir / ".github" / "workflows" / "auto-format.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text("name: auto-format\n")
+
+
+@pytest.mark.parametrize("has_auto_format", [True, False])
 def test_prepare_draft_release_targets_formatted_branch(
-    github_output_file, tmp_path, monkeypatch, data_dir
+    github_output_file, tmp_path, monkeypatch, data_dir, has_auto_format
 ):
     changelog_file = tmp_path / "CHANGELOG.md"
     version_file = tmp_path / "VERSION"
@@ -791,6 +800,9 @@ def test_prepare_draft_release_targets_formatted_branch(
     )
     version_file.write_text("0.1.0\n")
     citation_file.write_text((data_dir / "CITATION.cff").read_text())
+    if has_auto_format:
+        _write_auto_format_workflow(tmp_path)
+    monkeypatch.chdir(tmp_path)
 
     monkeypatch.setattr("ccbr_actions.release.precommit_run", lambda *_: None)
     monkeypatch.setattr(
@@ -829,7 +841,11 @@ def test_prepare_draft_release_targets_formatted_branch(
     )
 
     assert release_url == "https://example.com/release"
-    assert trigger_calls[0]["wait_for_completion"] is True
+    if has_auto_format:
+        assert len(trigger_calls) == 1
+        assert trigger_calls[0]["wait_for_completion"] is True
+    else:
+        assert trigger_calls == []
     assert create_release_calls[0]["release_target"] == "formatted123"
 
 

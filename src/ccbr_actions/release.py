@@ -22,6 +22,8 @@ from .versions import (
     match_semver,
 )
 
+AUTO_FORMAT_WORKFLOW = "auto-format.yml"
+
 
 def is_r_package(description_filepath="DESCRIPTION"):
     """
@@ -303,17 +305,23 @@ def prepare_draft_release(
         debug=debug,
     )
     if not debug:
-        trigger_workflow(
-            workflow_name="auto-format.yml",
-            branch=release_branch,
-            repo=repo,
-            wait_for_completion=True,
-        )
+        if Path(".github", "workflows", AUTO_FORMAT_WORKFLOW).is_file():
+            trigger_workflow(
+                workflow_name=AUTO_FORMAT_WORKFLOW,
+                branch=release_branch,
+                repo=repo,
+                wait_for_completion=True,
+            )
+        else:
+            print(
+                f"Skipping formatter: .github/workflows/{AUTO_FORMAT_WORKFLOW} "
+                "does not exist."
+            )
         release_target = _get_remote_branch_hash(release_branch)
         if not release_target:
             raise RuntimeError(
-                f"Release branch {release_branch!r} is missing after auto-format "
-                "completed."
+                f"Release branch {release_branch!r} is missing from the remote "
+                "before creating the release draft."
             )
     else:
         release_target = get_current_hash()
