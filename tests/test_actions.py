@@ -259,7 +259,7 @@ def test_wait_for_workflow_run_times_out():
 
 @pytest.mark.parametrize(
     "status_codes",
-    [[403], [200, 404], [404] * 7],
+    [[403], [200, 404], [404] * 5],
     ids=["forbidden", "not-found-after-visible", "never-visible"],
 )
 def test_wait_for_workflow_run_propagates_http_errors(monkeypatch, status_codes):
@@ -285,7 +285,7 @@ def test_wait_for_workflow_run_propagates_http_errors(monkeypatch, status_codes)
         )
 
     assert exc_info.value.response.status_code == status_codes[-1]
-    assert sleeps == [5] * (len(status_codes) - 1)
+    assert sleeps == [15] * (len(status_codes) - 1)
 
 
 def test_wait_for_workflow_run_limits_requests_and_sleeps(monkeypatch):

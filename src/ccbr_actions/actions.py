@@ -2,6 +2,7 @@
 Download and use GitHub Actions workflow files.
 """
 
+import math
 import os
 import pathlib
 import time
@@ -177,11 +178,15 @@ def _wait_for_workflow_run(
     repo,
     run_id,
     token,
-    timeout_seconds=600,
+    timeout_seconds=1800,
+    poll_interval_seconds=15,
+    not_found_grace_seconds=60,
 ):
+    # Defaults reflect observed auto-format durations across CCBR repos:
+    # median ~90 s, p90 ~4 min, with occasional slow repos taking up to ~30 min.
     url = f"{GITHUB_API_URL}/repos/{repo}/actions/runs/{run_id}"
     deadline = time.monotonic() + timeout_seconds
-    not_found_retries = 6
+    not_found_retries = math.ceil(not_found_grace_seconds / poll_interval_seconds)
     remaining = deadline - time.monotonic()
     while remaining > 0:
         try:
@@ -210,7 +215,7 @@ def _wait_for_workflow_run(
                 break
         remaining = deadline - time.monotonic()
         if remaining > 0:
-            time.sleep(min(5, remaining))
+            time.sleep(min(poll_interval_seconds, remaining))
         remaining = deadline - time.monotonic()
     else:
         raise TimeoutError(

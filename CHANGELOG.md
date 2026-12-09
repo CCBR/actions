@@ -1,6 +1,6 @@
 ## actions development version
 
-- Fix `draft-release` failing when GitHub briefly reports a newly dispatched formatter run as not found. (#275, @kelly-sovacool)
+- Fix `draft-release` failing when GitHub briefly reports a newly dispatched formatter run as not found, and wait up to 30 minutes for slow formatter runs. (#275, @kelly-sovacool)
 - Fix `draft-release` failing in repositories without an `auto-format.yml` workflow; formatting is now skipped. (#275, @kelly-sovacool)
 
 ## actions 0.9.5

@@ -14,7 +14,9 @@ to completion and creates a draft release targeting the final formatted
 commit. The provided token needs the `actions: write` permission to
 dispatch and monitor the formatter. If GitHub has not made the
 dispatched run visible yet, the action briefly retries the status check
-without dispatching another run. If the repository has no
+without dispatching another run. The action checks the formatter’s
+status every 15 seconds and fails if it has not finished within 30
+minutes. If the repository has no
 `.github/workflows/auto-format.yml`, the action skips formatting and
 targets the pushed release branch.
 
