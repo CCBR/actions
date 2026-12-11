@@ -87,6 +87,21 @@ def test_get_docs_version_without_latest_release(monkeypatch, release_tag):
         )
 
 
+def test_get_docs_version_prerelease_with_latest_release(monkeypatch):
+    monkeypatch.setattr(
+        "ccbr_actions.docs.get_latest_release_tag", lambda **_: "v2.9.0"
+    )
+    monkeypatch.setattr(
+        "ccbr_actions.docs.get_latest_release_hash",
+        lambda **_: pytest.fail("release hash should not be looked up"),
+    )
+
+    assert get_docs_version(repo="CCBR/RENEE_NF", release_tag="v3.0.0-alpha.1") == (
+        "dev",
+        "",
+    )
+
+
 def test_is_prerelease():
     assert is_prerelease("v3.0.0-alpha.1")
     assert is_prerelease("1.2.0-rc1")
