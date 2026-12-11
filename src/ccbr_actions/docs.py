@@ -16,7 +16,28 @@ from .versions import (
     get_latest_release_tag,
     get_major_minor_version,
     is_ancestor,
+    match_semver,
 )
+
+
+def is_prerelease(tag):
+    """
+    Check whether a release tag is a semantic versioning pre-release.
+
+    Args:
+        tag (str): The release tag, with or without a leading 'v'.
+
+    Returns:
+        bool: True if the tag has a pre-release component (e.g. `v3.0.0-alpha.1`).
+
+    Examples:
+        >>> is_prerelease("v3.0.0-alpha.1")
+        True
+        >>> is_prerelease("v3.0.0")
+        False
+    """
+    semver_match = match_semver(tag.lstrip("v"), strict_semver=True)
+    return bool(semver_match and semver_match.group("prerelease"))
 
 
 def get_docs_version(repo, release_args="", release_tag=None, strict_semver=True):
@@ -53,6 +74,10 @@ def get_docs_version(repo, release_args="", release_tag=None, strict_semver=True
 
     if not release_tag:
         release_tag = latest_release_tag
+
+    # no stable release yet, or a pre-release (e.g. v3.0.0-alpha.1): deploy as dev
+    if not latest_release_tag or is_prerelease(release_tag):
+        return "dev", ""
 
     docs_version = get_major_minor_version(
         release_tag.lstrip("v"), strict_semver=strict_semver

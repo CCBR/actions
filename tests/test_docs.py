@@ -9,6 +9,7 @@ from ccbr_actions.docs import (
     action_markdown_header,
     action_markdown_io,
     get_docs_version,
+    is_prerelease,
     parse_action_yaml,
     set_docs_version,
 )
@@ -74,6 +75,38 @@ def test_get_docs_version():
         result1 = get_docs_version(repo="CCBR/CCBR_NextflowTemplate")
     assert result1 == ("dev", "")
     assert "No latest release found" in str(record1[0].message.args[0])
+
+
+@pytest.mark.parametrize("release_tag", [None, "v3.0.0-alpha.1", "v3.0.0"])
+def test_get_docs_version_without_latest_release(monkeypatch, release_tag):
+    monkeypatch.setattr("ccbr_actions.docs.get_latest_release_tag", lambda **_: "")
+    with pytest.warns(UserWarning, match="No latest release found"):
+        assert get_docs_version(repo="CCBR/RENEE_NF", release_tag=release_tag) == (
+            "dev",
+            "",
+        )
+
+
+def test_get_docs_version_prerelease_with_latest_release(monkeypatch):
+    monkeypatch.setattr(
+        "ccbr_actions.docs.get_latest_release_tag", lambda **_: "v2.9.0"
+    )
+    monkeypatch.setattr(
+        "ccbr_actions.docs.get_latest_release_hash",
+        lambda **_: pytest.fail("release hash should not be looked up"),
+    )
+
+    assert get_docs_version(repo="CCBR/RENEE_NF", release_tag="v3.0.0-alpha.1") == (
+        "dev",
+        "",
+    )
+
+
+def test_is_prerelease():
+    assert is_prerelease("v3.0.0-alpha.1")
+    assert is_prerelease("1.2.0-rc1")
+    assert not is_prerelease("v3.0.0")
+    assert not is_prerelease("1.0")
 
 
 def test_get_docs_version_strict():
