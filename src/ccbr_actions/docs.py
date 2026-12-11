@@ -76,7 +76,7 @@ def get_docs_version(repo, release_args="", release_tag=None, strict_semver=True
         release_tag = latest_release_tag
 
     # no stable release yet, or a pre-release (e.g. v3.0.0-alpha.1): deploy as dev
-    if not release_tag or is_prerelease(release_tag):
+    if not latest_release_tag or is_prerelease(release_tag):
         return "dev", ""
 
     docs_version = get_major_minor_version(

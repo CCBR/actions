@@ -77,11 +77,11 @@ def test_get_docs_version():
     assert "No latest release found" in str(record1[0].message.args[0])
 
 
-def test_get_docs_version_prerelease_only():
+@pytest.mark.parametrize("release_tag", [None, "v3.0.0-alpha.1", "v3.0.0"])
+def test_get_docs_version_without_latest_release(monkeypatch, release_tag):
+    monkeypatch.setattr("ccbr_actions.docs.get_latest_release_tag", lambda **_: "")
     with pytest.warns(UserWarning, match="No latest release found"):
-        assert get_docs_version(repo="CCBR/RENEE_NF") == ("dev", "")
-    with pytest.warns(UserWarning, match="No latest release found"):
-        assert get_docs_version(repo="CCBR/RENEE_NF", release_tag="v3.0.0-alpha.1") == (
+        assert get_docs_version(repo="CCBR/RENEE_NF", release_tag=release_tag) == (
             "dev",
             "",
         )
