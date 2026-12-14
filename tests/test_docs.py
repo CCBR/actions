@@ -101,6 +101,35 @@ def test_get_docs_version_prerelease_with_latest_release(monkeypatch):
     )
 
 
+def test_get_docs_version_at_latest_stable_release(monkeypatch):
+    monkeypatch.setattr(
+        "ccbr_actions.docs.get_latest_release_tag", lambda **_: "v3.0.0"
+    )
+    monkeypatch.setattr(
+        "ccbr_actions.docs.get_latest_release_hash", lambda **_: "release-sha"
+    )
+    monkeypatch.setattr("ccbr_actions.docs.get_current_hash", lambda: "release-sha")
+
+    assert get_docs_version(repo="CCBR/RENEE_NF") == ("3.0", "latest")
+
+
+def test_get_docs_version_rejects_unrelated_commit(monkeypatch):
+    monkeypatch.setattr(
+        "ccbr_actions.docs.get_latest_release_tag", lambda **_: "v3.0.0"
+    )
+    monkeypatch.setattr(
+        "ccbr_actions.docs.get_latest_release_hash", lambda **_: "release-sha"
+    )
+    monkeypatch.setattr("ccbr_actions.docs.get_current_hash", lambda: "unrelated-sha")
+    monkeypatch.setattr("ccbr_actions.docs.is_ancestor", lambda **_: False)
+
+    with pytest.raises(
+        ValueError,
+        match=r"The current commit hash unrelat is not a descendent of the latest release v3\.0\.0 release",
+    ):
+        get_docs_version(repo="CCBR/RENEE_NF")
+
+
 def test_get_docs_version_strict():
     with pytest.raises(ValueError) as exc_info:
         get_docs_version(
