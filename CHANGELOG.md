@@ -1,4 +1,4 @@
-## actions development version
+## actions 0.9.7
 
 - Fix `mkdocs-mike` failing in repositories with only pre-releases; pre-release versions (e.g. `v3.0.0-alpha.1`) are now deployed as `dev` docs. (#277, @kelly-sovacool)
 
