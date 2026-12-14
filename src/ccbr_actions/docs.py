@@ -20,22 +20,7 @@ from .versions import (
 )
 
 
-def is_prerelease(tag):
-    """
-    Check whether a release tag is a semantic versioning pre-release.
-
-    Args:
-        tag (str): The release tag, with or without a leading 'v'.
-
-    Returns:
-        bool: True if the tag has a pre-release component (e.g. `v3.0.0-alpha.1`).
-
-    Examples:
-        >>> is_prerelease("v3.0.0-alpha.1")
-        True
-        >>> is_prerelease("v3.0.0")
-        False
-    """
+def _is_prerelease(tag: str) -> bool:
     semver_match = match_semver(tag.lstrip("v"), strict_semver=True)
     return bool(semver_match and semver_match.group("prerelease"))
 
@@ -76,30 +61,30 @@ def get_docs_version(repo, release_args="", release_tag=None, strict_semver=True
         release_tag = latest_release_tag
 
     # no stable release yet, or a pre-release (e.g. v3.0.0-alpha.1): deploy as dev
-    if not latest_release_tag or is_prerelease(release_tag):
-        return "dev", ""
+    docs_version = "dev"
+    docs_alias = ""
+    if latest_release_tag and not _is_prerelease(release_tag):
+        docs_version = get_major_minor_version(
+            release_tag.lstrip("v"), strict_semver=strict_semver
+        )
 
-    docs_version = get_major_minor_version(
-        release_tag.lstrip("v"), strict_semver=strict_semver
-    )
+        release_hash = get_latest_release_hash(repo=repo)
+        current_hash = get_current_hash()
 
-    release_hash = get_latest_release_hash(repo=repo)
-    current_hash = get_current_hash()
-
-    if release_hash == current_hash:
-        docs_alias = "latest"
-    elif release_tag != latest_release_tag:
-        docs_alias = ""
-    else:
-        if not release_hash or is_ancestor(
-            ancestor=release_hash, descendant=current_hash
-        ):
+        if release_hash == current_hash:
+            docs_alias = "latest"
+        elif release_tag != latest_release_tag:
             docs_alias = ""
-            docs_version = "dev"
         else:
-            raise ValueError(
-                f"The current commit hash {current_hash[:7]} is not a descendent of the latest release {release_tag} {release_hash[:7]}"
-            )
+            if not release_hash or is_ancestor(
+                ancestor=release_hash, descendant=current_hash
+            ):
+                docs_alias = ""
+                docs_version = "dev"
+            else:
+                raise ValueError(
+                    f"The current commit hash {current_hash[:7]} is not a descendent of the latest release {release_tag} {release_hash[:7]}"
+                )
 
     if not docs_version:
         raise ValueError(

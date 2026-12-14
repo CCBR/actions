@@ -9,7 +9,6 @@ from ccbr_actions.docs import (
     action_markdown_header,
     action_markdown_io,
     get_docs_version,
-    is_prerelease,
     parse_action_yaml,
     set_docs_version,
 )
@@ -100,13 +99,6 @@ def test_get_docs_version_prerelease_with_latest_release(monkeypatch):
         "dev",
         "",
     )
-
-
-def test_is_prerelease():
-    assert is_prerelease("v3.0.0-alpha.1")
-    assert is_prerelease("1.2.0-rc1")
-    assert not is_prerelease("v3.0.0")
-    assert not is_prerelease("1.0")
 
 
 def test_get_docs_version_strict():
