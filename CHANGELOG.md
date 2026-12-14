@@ -1,5 +1,7 @@
 ## actions development version
 
+- Fix `mkdocs-mike` failing in repositories with only pre-releases; pre-release versions (e.g. `v3.0.0-alpha.1`) are now deployed as `dev` docs. (#277, @kelly-sovacool)
+
 ## actions 0.9.6
 
 - Fix `draft-release` failing when GitHub briefly reports a newly dispatched formatter run as not found, and wait up to 30 minutes for slow formatter runs. (#275, @kelly-sovacool)
