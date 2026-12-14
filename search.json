@@ -1068,22 +1068,11 @@
     ]
   },
   {
-    "objectID": "CHANGELOG.html",
-    "href": "CHANGELOG.html",
-    "title": "CCBR actions",
-    "section": "",
-    "text": "Fix mkdocs-mike failing in repositories with only pre-releases; pre-release versions (e.g. v3.0.0-alpha.1) are now deployed as dev docs. (#277, @kelly-sovacool)",
-    "crumbs": [
-      "Project information",
-      "Changelog"
-    ]
-  },
-  {
     "objectID": "CHANGELOG.html#actions-0.9.7",
     "href": "CHANGELOG.html#actions-0.9.7",
     "title": "CCBR actions",
-    "section": "",
-    "text": "Fix mkdocs-mike failing in repositories with only pre-releases; pre-release versions (e.g. v3.0.0-alpha.1) are now deployed as dev docs. (#277, @kelly-sovacool)",
+    "section": "actions 0.9.7",
+    "text": "actions 0.9.7\n\nFix mkdocs-mike failing in repositories with only pre-releases; pre-release versions (e.g. v3.0.0-alpha.1) are now deployed as dev docs. (#277, @kelly-sovacool)",
     "crumbs": [
       "Project information",
       "Changelog"

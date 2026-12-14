@@ -2,154 +2,154 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ccbr.github.io/actions/cite.html</loc>
-    <lastmod>2026-12-14T16:46:10.964Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.197Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/contributors.html</loc>
-    <lastmod>2026-12-14T16:46:10.964Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.197Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/gh-app-auth.html</loc>
-    <lastmod>2026-12-14T16:46:10.965Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.198Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/index.html</loc>
-    <lastmod>2026-12-14T16:46:10.965Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.198Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/gh-actions.html</loc>
-    <lastmod>2026-12-14T16:46:10.964Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.197Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/examples.html</loc>
-    <lastmod>2026-12-14T16:46:10.964Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.197Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/install.html</loc>
-    <lastmod>2026-12-14T16:46:10.965Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.198Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/docker.html</loc>
-    <lastmod>2026-12-14T16:47:59.248Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.688Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/versions.html</loc>
-    <lastmod>2026-12-14T16:47:59.307Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.746Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/index.html</loc>
-    <lastmod>2026-12-14T16:47:59.180Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.619Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/docs.html</loc>
-    <lastmod>2026-12-14T16:47:59.261Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.700Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/actions.html</loc>
-    <lastmod>2026-12-14T16:47:59.206Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.646Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/post-release/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.425Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.803Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/user-projects/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.396Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.772Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/install-r-pak/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.373Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.747Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/label-issue-repo-name/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.356Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.729Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/review-post-release-pr/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.313Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.685Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/add-issue-label-list/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.295Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.665Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/copy-ruleset/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.280Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.650Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/draft-release/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.275Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.645Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/mkdocs-mike/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.291Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.661Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/review-pre-commit-pr/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.302Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.674Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/build-docker/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.353Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.726Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/changed-files/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.367Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.741Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/sync-copilot-instructions/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.385Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.761Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions/maintain-milestones/index.html</loc>
-    <lastmod>2026-12-14T16:47:57.408Z</lastmod>
+    <lastmod>2026-12-14T18:20:00.786Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/cli.html</loc>
-    <lastmod>2026-12-14T16:46:10.964Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.197Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/citation.html</loc>
-    <lastmod>2026-12-14T16:47:59.213Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.653Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/release.html</loc>
-    <lastmod>2026-12-14T16:47:59.297Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.737Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/util.html</loc>
-    <lastmod>2026-12-14T16:47:59.306Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.746Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/reference/data.html</loc>
-    <lastmod>2026-12-14T16:47:59.216Z</lastmod>
+    <lastmod>2026-12-14T18:20:02.656Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/actions.html</loc>
-    <lastmod>2026-12-14T16:46:10.964Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.197Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/package.html</loc>
-    <lastmod>2026-12-14T16:46:10.965Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.198Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/help.html</loc>
-    <lastmod>2026-12-14T16:46:10.965Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.198Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/badges.html</loc>
-    <lastmod>2026-12-14T16:46:10.964Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.197Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/LICENSE.html</loc>
-    <lastmod>2026-12-14T16:46:10.956Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.189Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/CHANGELOG.html</loc>
-    <lastmod>2026-12-14T16:46:10.955Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.188Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/actions/CONTRIBUTING.html</loc>
-    <lastmod>2026-12-14T16:46:10.953Z</lastmod>
+    <lastmod>2026-12-14T18:18:15.186Z</lastmod>
   </url>
 </urlset>
