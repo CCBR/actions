@@ -1,24 +1,51 @@
 name: docs
 
+# For pull requests, download website-html from the workflow run's Artifacts section.
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches: main
     paths:
       - "docs/**"
       - ".github/workflows/docs-quarto.yml"
 
-permissions:
-  contents: write
-  pages: write
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-deploy:
+  preview:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render Quarto preview
+        working-directory: docs/
+        run: quarto render --output-dir _site
+
+      - name: Upload website preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-html
+          path: docs/_site/
+          if-no-files-found: error
+
+  build-deploy:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v7

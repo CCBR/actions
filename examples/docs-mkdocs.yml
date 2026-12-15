@@ -2,8 +2,10 @@ name: docs
 # this workflow requires:
 #  - an mkdocs config file (`mkdocs.yml`)
 #  - website dependencies in `docs/requirements.txt`
+# For pull requests, download website-html from the workflow run's Artifacts section.
 on:
   workflow_dispatch:
+  pull_request:
   release:
     types:
       - published
@@ -16,17 +18,40 @@ on:
       - .github/workflows/docs-mkdocs.yml
       - mkdocs.yml
 
-permissions:
-  contents: write
-  pages: write
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  mkdocs:
+  preview:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install documentation dependencies
+        run: python -m pip install -r docs/requirements.txt
+      - name: Build MkDocs preview
+        run: mkdocs build --site-dir _site
+      - name: Upload website preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-html
+          path: _site/
+          if-no-files-found: error
+
+  mkdocs:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
     # optional: run in the ccbr_actions image (built for each release tag) to skip
     # installing python/ccbr_actions/mkdocs/mike -- omit `container` to install them via pip instead
     container: nciccbr/ccbr_actions:latest
