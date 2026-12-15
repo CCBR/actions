@@ -5,7 +5,7 @@ subtitle: How draft-release and post-release work together
 
 The [draft-release](examples.qmd#draft-release) and
 [post-release](examples.qmd#post-release) workflows split a release into two
-automated halves, with maintainer review between them. For step-by-step
+automated steps, with maintainer review between them. For step-by-step
 instructions with screenshots, including how to prepare the repository, test
 before releasing, and install on Biowulf, see the CCBR HowTos guide
 [How to Release New Versions](https://ccbr.github.io/HowTos/docs/maintenance/release.html).
@@ -21,7 +21,7 @@ flowchart TD
     F --> G([Maintainer reviews<br/>and merges])
 ```
 
-## What changes before and after you publish
+## Workflow comparison
 
 |  | [`draft-release`](actions/draft-release/) | [`post-release`](actions/post-release/) |
 |---|---|---|
@@ -35,14 +35,14 @@ flowchart TD
 R packages use `DESCRIPTION` and `NEWS.md` (or `NEWS`) instead of `VERSION` and
 `CHANGELOG.md`; their development version is `X.Y.Z.9000`.
 
-## Publish the draft to start cleanup
+## Publish the draft
 
-Publishing the draft is the only link between the two workflows. Saving or
-editing a draft does not trigger `post-release`; publishing it does. Neither
-workflow merges anything into `main` on its own, so the release commit reaches
-`main` only when you merge the cleanup PR.
+After the release is drafted, the maintainer must publish it.
+The `post-release` workflow is triggered by publishing the release.
+`post-release` opens a cleanup PR to prepare the next development version.
+Review and merge that PR to bring the release changes into `main`.
 
-![`draft-release` is started manually.](img/release-workflow/draft-release-run.png){fig-alt="GitHub Actions run summary showing Manually triggered, branch main, status Success, and the workflow_dispatch trigger."}
+![`draft-release` starts manually.](img/release-workflow/draft-release-run.png){fig-alt="GitHub Actions run summary showing Manually triggered, branch main, status Success, and the workflow_dispatch trigger."}
 
 ![`post-release` is triggered by publishing `v0.7.2`.](img/release-workflow/post-release-run.png){fig-alt="GitHub Actions run summary showing Triggered via release, published v0.7.2, status Success, and the release trigger."}
 
@@ -59,5 +59,6 @@ workflow merges anything into `main` on its own, so the release commit reaches
   release targeted the wrong commit. Check the target before retrying.
 
 No cleanup PR was opened
-: If you use `GITHUB_TOKEN`, as in the example workflow, allow GitHub Actions to
-  create pull requests in the repository settings.
+: If you use `GITHUB_TOKEN`, as in the example workflow, go to your repository's
+  **Settings > Actions > General** and enable
+  [Allow GitHub Actions to create and approve pull requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests).
