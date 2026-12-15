@@ -475,6 +475,47 @@ def test_get_release_version():
     )
 
 
+@pytest.mark.parametrize(
+    ("current_version", "next_version", "with_leading_v"),
+    [
+        ("v3.0.0-alpha.1", "v3.0.0-alpha.2", True),
+        ("v3.0.0-rc.test.9", "v3.0.0-rc.test.10", True),
+        ("3.0.0-1", "3.0.0-2", False),
+        ("v3.0.0-alpha.1+build.9", "v3.0.0-alpha.2+build.1", True),
+    ],
+)
+def test_get_release_version_accepts_prerelease_increment(
+    current_version, next_version, with_leading_v
+):
+    assert (
+        get_release_version(
+            next_version_manual=next_version,
+            current_version=current_version,
+            with_leading_v=with_leading_v,
+        )
+        == next_version
+    )
+
+
+@pytest.mark.parametrize(
+    "next_version",
+    [
+        "v3.0.0-alpha.1",
+        "v3.0.0-alpha.1+build.2",
+        "v3.0.0-alpha.0",
+        "v3.0.0-alpha.3",
+        "v3.0.0-beta.2",
+        "v3.0.2-alpha.2",
+    ],
+)
+def test_get_release_version_rejects_invalid_prerelease_increment(next_version):
+    with pytest.raises(ValueError, match="Next version must only increment"):
+        get_release_version(
+            next_version_manual=next_version,
+            current_version="v3.0.0-alpha.1",
+        )
+
+
 def test_get_release_version_first_release_missing_manual():
     with pytest.raises(ValueError) as exc_info:
         get_release_version(

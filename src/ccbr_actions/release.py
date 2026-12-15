@@ -596,6 +596,22 @@ def post_release_cleanup(
     return pr_url
 
 
+def _increments_prerelease_by_one(current_version: str, next_version: str) -> bool:
+    """Check for a one-step numeric bump within the same validated prerelease series."""
+    current_core, _, current_prerelease = current_version.split("+", 1)[0].partition(
+        "-"
+    )
+    next_core, _, next_prerelease = next_version.split("+", 1)[0].partition("-")
+    current_series, _, current_number = current_prerelease.rpartition(".")
+    next_series, _, next_number = next_prerelease.rpartition(".")
+    return (
+        current_core == next_core
+        and current_series == next_series
+        and current_number.isdecimal()
+        and next_number == str(int(current_number) + 1)
+    )
+
+
 def get_release_version(
     next_version_manual=None,
     next_version_convco=None,
@@ -607,6 +623,8 @@ def get_release_version(
     Get the next release version based on manual input or conventional commit history.
 
     If a manual version is provided, it is used regardless of the conventional commit history.
+    A prerelease can increment its final numeric identifier by one without changing its
+    major, minor, patch, or preceding prerelease identifiers.
 
     Args:
         next_version_manual (str, optional): The manually specified next version (default is None).
@@ -653,9 +671,10 @@ def get_release_version(
                 "If this is the first release for this repository, set current version to blank "
                 "and provide a manual next version (draft-release input: version-tag)."
             )
-        check_version_increments_by_one(
-            current_version, next_version, with_leading_v=with_leading_v
-        )
+        if not _increments_prerelease_by_one(current_version, next_version):
+            check_version_increments_by_one(
+                current_version, next_version, with_leading_v=with_leading_v
+            )
     return next_version
 
 

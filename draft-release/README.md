@@ -85,6 +85,10 @@ there are no new commits or no conventional commits that determine a
 version bump. When `version-tag` is omitted, the commit history must
 determine the next version.
 
+To draft the next prerelease in the same series, set `version-tag` to a
+tag that increments the final numeric identifier by one, for example
+`v3.0.0-alpha.2` after `v3.0.0-alpha.1`.
+
 ### Basic example
 
 [draft-release.yml](/examples/draft-release.yml)
