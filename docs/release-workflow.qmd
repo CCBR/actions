@@ -1,0 +1,64 @@
+---
+title: Release Workflow
+subtitle: How draft-release and post-release work together
+---
+
+The [draft-release](examples.qmd#draft-release) and
+[post-release](examples.qmd#post-release) workflows split a release into two
+automated steps, with maintainer review between them. For step-by-step
+instructions with screenshots, including how to prepare the repository, test
+before releasing, and install on Biowulf, see the CCBR HowTos guide
+[How to Release New Versions](https://ccbr.github.io/HowTos/docs/maintenance/release.html).
+
+```{mermaid}
+%%| echo: false
+flowchart TD
+    A([Maintainer runs<br/>draft-release]) --> B[draft-release<br/>prepares files on<br/>release-draft]
+    B --> C[Draft release]
+    C --> D([Maintainer reviews<br/>and publishes])
+    D -->|release: published| E[post-release<br/>bumps to dev version]
+    E --> F[Cleanup PR<br/>release/vX.Y.Z → main]
+    F --> G([Maintainer reviews<br/>and merges])
+```
+
+## Workflow comparison
+
+|  | [`draft-release`](actions/draft-release/) | [`post-release`](actions/post-release/) |
+|---|---|---|
+| Trigger | Manual (`workflow_dispatch`) | Publishing a release (`release: published`) |
+| Version file | Sets the release version, e.g. `0.7.2` | Sets the development version, e.g. `0.7.2-dev` |
+| Changelog | Renames the development section to the release | Adds a new development section |
+| Citation | Updates version and date in `CITATION.cff`, if present | Unchanged, except R packages regenerate it from `DESCRIPTION` |
+| Branch | Pushes to `release-draft` | Pushes to `release/<tag>` and deletes `release-draft` |
+| Result | A draft release targeting the prepared commit | A PR into `main` |
+
+R packages use `DESCRIPTION` and `NEWS.md` (or `NEWS`) instead of `VERSION` and
+`CHANGELOG.md`; their development version is `X.Y.Z.9000`.
+
+## Publish the draft
+
+After the release is drafted, the maintainer must publish it.
+The `post-release` workflow is triggered by publishing the release.
+`post-release` opens a cleanup PR to prepare the next development version.
+Review and merge that PR to bring the release changes into `main`.
+
+![`draft-release` starts manually.](img/release-workflow/draft-release-run.png){fig-alt="GitHub Actions run summary showing Manually triggered, branch main, status Success, and the workflow_dispatch trigger."}
+
+![`post-release` is triggered by publishing `v0.7.2`.](img/release-workflow/post-release-run.png){fig-alt="GitHub Actions run summary showing Triggered via release, published v0.7.2, status Success, and the release trigger."}
+
+## Troubleshooting
+
+`post-release` didn't run
+: Make sure the release was published, not just saved as a draft, and that
+  `.github/workflows/post-release.yml` exists on the default branch.
+
+`post-release` failed validation
+: Before changing anything, `post-release` checks that the published tag matches
+  the version file, the newest changelog heading, and the `CITATION.cff` version,
+  and that the changelog has no development heading. A mismatch usually means the
+  release targeted the wrong commit. Check the target before retrying.
+
+No cleanup PR was opened
+: If you use `GITHUB_TOKEN`, as in the example workflow, go to your repository's
+  **Settings > Actions > General** and enable
+  [Allow GitHub Actions to create and approve pull requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests).

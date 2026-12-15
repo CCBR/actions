@@ -7,6 +7,10 @@ This action helps create a draft release based on the contents of the
 changelog and commit history. It is designed to be used in a manually
 triggered workflow to draft a release.
 
+For how this action fits into the overall release process, see the
+[release workflow
+guide](https://ccbr.github.io/actions/release-workflow.html).
+
 This action checks out the latest commit in the branch you run the
 workflow from, updates files (including `CHANGELOG.md`, `VERSION`,
 `CITATION.cff`, and `codemeta.json`), then runs the auto-format workflow

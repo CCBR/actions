@@ -19,6 +19,9 @@ On completion, it will open a pull request to merge post-release clean up chores
 such as bumping the development version in the version file and changelog.
 It works best when used in conjunction with [`draft-release`](/draft-release) to help automate parts of the release process.
 
+For how the two actions fit together, see the
+[release workflow guide](https://ccbr.github.io/actions/release-workflow.html).
+
 Before replacing a cleanup branch or changing files, the action checks that the
 published tag matches the version file, the newest release heading, and any
 version in `CITATION.cff`. It also rejects a changelog that still has a
