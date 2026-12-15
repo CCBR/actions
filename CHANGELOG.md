@@ -1,5 +1,6 @@
 ## actions development version
 
+- Add downloadable site previews for pull requests in the MkDocs and Quarto workflow examples. (#282, @kelly-sovacool)
 - Fix `draft-release` to accept sequential prereleases, forward prerelease transitions, and promotion to the final release. (#280, @kelly-sovacool)
 
 ## actions 0.9.7
