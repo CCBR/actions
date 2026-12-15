@@ -23,7 +23,7 @@ flowchart TD
 
 ## What each workflow does
 
-|  | `draft-release` | `post-release` |
+|  | [`draft-release`](actions/draft-release/) | [`post-release`](actions/post-release/) |
 |---|---|---|
 | Trigger | Manual (`workflow_dispatch`) | Publishing a release (`release: published`) |
 | Version file | Sets the release version, e.g. `0.7.2` | Sets the development version, e.g. `0.7.2-dev` |
