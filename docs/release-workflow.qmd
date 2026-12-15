@@ -21,7 +21,7 @@ flowchart TD
     F --> G([Maintainer reviews<br/>and merges])
 ```
 
-## What each workflow does
+## What changes before and after you publish
 
 |  | [`draft-release`](actions/draft-release/) | [`post-release`](actions/post-release/) |
 |---|---|---|
@@ -35,7 +35,7 @@ flowchart TD
 R packages use `DESCRIPTION` and `NEWS.md` (or `NEWS`) instead of `VERSION` and
 `CHANGELOG.md`; their development version is `X.Y.Z.9000`.
 
-## The handoff
+## Publish the draft to start cleanup
 
 Publishing the draft is the only link between the two workflows. Saving or
 editing a draft does not trigger `post-release`; publishing it does. Neither
