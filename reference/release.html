@@ -1050,7 +1050,7 @@ window.Quarto = {
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    with_leading_v<span class="op">=</span><span class="va">True</span>,</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Get the next release version based on manual input or conventional commit history.</p>
-<p>If a manual version is provided, it is used regardless of the conventional commit history.</p>
+<p>If a manual version is provided, it is used regardless of the conventional commit history. With an unchanged major, minor, and patch, a prerelease can increment its final numeric identifier by one, advance to a different prerelease in SemVer precedence, or be promoted to the final release.</p>
 <section id="parameters-3" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-3">Parameters</h4>
 <table class="caption-top table">
