@@ -596,6 +596,40 @@ def post_release_cleanup(
     return pr_url
 
 
+def _prerelease_identifiers(version: str) -> list:
+    """Make validated prerelease identifiers comparable by SemVer precedence."""
+    return [
+        (0, int(identifier)) if identifier.isdecimal() else (1, identifier)
+        for identifier in version.split(".")
+    ]
+
+
+def _advances_prerelease(current_version: str, next_version: str) -> bool:
+    """Check for a valid prerelease advance with an unchanged core version."""
+    current_core, _, current_prerelease = current_version.split("+", 1)[0].partition(
+        "-"
+    )
+    next_core, _, next_prerelease = next_version.split("+", 1)[0].partition("-")
+    current_series, _, current_number = current_prerelease.rpartition(".")
+    next_series, _, next_number = next_prerelease.rpartition(".")
+    same_numeric_series = (
+        current_series == next_series
+        and current_number.isdecimal()
+        and next_number.isdecimal()
+    )
+    advances = False
+    if current_core == next_core and current_prerelease:
+        if not next_prerelease:
+            advances = True
+        elif same_numeric_series:
+            advances = next_number == str(int(current_number) + 1)
+        else:
+            advances = _prerelease_identifiers(
+                next_prerelease
+            ) > _prerelease_identifiers(current_prerelease)
+    return advances
+
+
 def get_release_version(
     next_version_manual=None,
     next_version_convco=None,
@@ -607,6 +641,9 @@ def get_release_version(
     Get the next release version based on manual input or conventional commit history.
 
     If a manual version is provided, it is used regardless of the conventional commit history.
+    With an unchanged major, minor, and patch, a prerelease can increment its final
+    numeric identifier by one, advance to a different prerelease in SemVer precedence,
+    or be promoted to the final release.
 
     Args:
         next_version_manual (str, optional): The manually specified next version (default is None).
@@ -653,9 +690,10 @@ def get_release_version(
                 "If this is the first release for this repository, set current version to blank "
                 "and provide a manual next version (draft-release input: version-tag)."
             )
-        check_version_increments_by_one(
-            current_version, next_version, with_leading_v=with_leading_v
-        )
+        if not _advances_prerelease(current_version, next_version):
+            check_version_increments_by_one(
+                current_version, next_version, with_leading_v=with_leading_v
+            )
     return next_version
 
 
