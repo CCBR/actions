@@ -321,6 +321,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="dropdown-text">Example Workflows</span></a>
   </li>  
         <li>
+    <a class="dropdown-item" href="../../release-workflow.html">
+ <span class="dropdown-text">Release Workflow</span></a>
+  </li>  
+        <li>
     <a class="dropdown-item" href="../../gh-app-auth.html">
  <span class="dropdown-text">GitHub App Authentication</span></a>
   </li>  
@@ -510,6 +514,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../release-workflow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Release Workflow</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../gh-app-auth.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">GitHub App Authentication</span></a>
   </div>
@@ -687,6 +697,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p><strong><code>post-release</code></strong> - Post-release cleanup chores, intended to be triggered by publishing a release</p>
 <p>This action is designed to be triggered by publishing a release. On completion, it will open a pull request to merge post-release clean up chores such as bumping the development version in the version file and changelog. It works best when used in conjunction with <a href="./draft-release"><code>draft-release</code></a> to help automate parts of the release process.</p>
+<p>For how the two actions fit together, see the <a href="https://ccbr.github.io/actions/release-workflow.html">release workflow guide</a>.</p>
 <p>Before replacing a cleanup branch or changing files, the action checks that the published tag matches the version file, the newest release heading, and any version in <code>CITATION.cff</code>. It also rejects a changelog that still has a development heading. If validation fails, review the release’s target before retrying; the action does not change the published tag.</p>
 <p>The action also approves workflow runs awaiting approval for the cleanup PR, limited to the PR’s current head commit. The <code>github-token</code> input must have <code>actions: write</code> permission, in addition to the permissions needed to commit changes and open a pull request.</p>
 <blockquote class="blockquote">
