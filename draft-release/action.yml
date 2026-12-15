@@ -10,6 +10,10 @@ inputs:
       Example: v2.5.11.
     required: false
     default: ""
+  base-tag:
+    description: "Existing SemVer tag to compare against instead of the release GitHub marks Latest."
+    required: false
+    default: ""
   github-token:
     description: "GitHub Actions token (e.g. github.token) with actions: write permission."
     required: true
@@ -80,6 +84,25 @@ runs:
       shell: bash
       run: pip install --upgrade pip git+https://github.com/CCBR/actions.git@${{ inputs.ccbr-actions-version }}
 
+    - name: Select release baseline
+      id: baseline
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        BASE_TAG: ${{ inputs.base-tag }}
+      run: |
+        if [[ -z "$BASE_TAG" ]]; then
+          BASE_TAG=$(gh api graphql \
+            -f query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { latestRelease { tagName } } }' \
+            -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" \
+            --jq '.data.repository.latestRelease.tagName // ""')
+        fi
+        if [[ -n "$BASE_TAG" ]] && ! git check-ref-format "refs/tags/$BASE_TAG"; then
+          echo "::error::The release baseline is not a valid Git tag; set base-tag to an existing SemVer tag."
+          exit 1
+        fi
+        printf 'tag=%s\n' "$BASE_TAG" >> "$GITHUB_OUTPUT"
+
     - name: Get current and next versions
       id: semver
       uses: ietf-tools/semver-action@v1
@@ -87,6 +110,7 @@ runs:
       with:
         token: ${{ inputs.github-token }}
         branch: ${{ github.ref_name }}
+        fromTag: ${{ steps.baseline.outputs.tag }}
         noNewCommitBehavior: ${{ inputs.version-tag != '' && 'current' || 'error' }}
         noVersionBumpBehavior: ${{ inputs.version-tag != '' && 'current' || 'error' }}
 
@@ -98,11 +122,17 @@ runs:
 
         from ccbr_actions.release import prepare_draft_release
 
+        if os.environ["BASE_TAG"] and not os.environ["CURRENT_VERSION"]:
+          raise ValueError(
+            f"Cannot use {os.environ['BASE_TAG']!r} as the release baseline; "
+            "specify an existing SemVer tag with base-tag."
+          )
+
         os.chdir(os.environ["GITHUB_WORKSPACE"])
         prepare_draft_release(
           next_version_manual="${{ inputs.version-tag }}",
           next_version_convco="${{ steps.semver.outputs.next }}",
-          current_version="${{ steps.semver.outputs.current }}",
+          current_version=os.environ["CURRENT_VERSION"],
           version_filepath="${{ inputs.version-filepath }}",
           description_filepath="${{ inputs.description-filepath }}",
           dev_header="${{ inputs.dev-header }}",
@@ -116,6 +146,8 @@ runs:
         )
       env:
         GH_TOKEN: ${{ inputs.github-token }}
+        BASE_TAG: ${{ steps.baseline.outputs.tag }}
+        CURRENT_VERSION: ${{ steps.semver.outputs.current }}
     - name: Next steps
       shell: bash
       run: |
