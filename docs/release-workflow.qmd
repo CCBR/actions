@@ -1,0 +1,68 @@
+---
+title: Release Workflow
+subtitle: From drafting a GitHub release to merging the post-release cleanup
+---
+
+Set up both the [draft-release](examples.qmd#draft-release) and
+[post-release](examples.qmd#post-release) workflows in `.github/workflows/`.
+As a maintainer, you start the draft, publish it after review, and merge the
+cleanup PR. Publishing the release is what hands control from one workflow to
+the other.
+
+The screenshots follow the
+[`v0.7.2` release of CCBR/actions](https://github.com/CCBR/actions/releases/tag/v0.7.2).
+
+## 1. Run `draft-release`
+
+In your repository on GitHub, go to **Actions > draft-release > Run workflow**.
+Select the source branch (usually `main`). Leave `version-tag` blank to let
+conventional commits determine the version, or enter an explicit tag such as
+`v0.7.2`. Enter a tag for the first release. Click **Run workflow** to start.
+
+![A successful `draft-release` run started manually from `main`.](img/release-workflow/draft-release-run.png){fig-alt="GitHub Actions run showing Manually triggered, branch main, and status Success."}
+
+## 2. Wait for the draft
+
+`draft-release` sets the release version in `VERSION`, turns the development
+section of `CHANGELOG.md` into a release entry, and updates citation metadata
+if `CITATION.cff` exists. R packages use `DESCRIPTION` and `NEWS.md` (or `NEWS`)
+instead of `VERSION` and `CHANGELOG.md`.
+
+The action pushes the prepared commit to `release-draft` by default and runs
+`auto-format` if configured. It creates a draft under **Releases** that targets
+the final prepared commit, without publishing it or merging changes into `main`.
+
+## 3. Review and publish the release
+
+Once the workflow succeeds, open **Releases** and edit the draft. Verify the
+tag, release notes, and changes on the draft branch. Make sure the release
+targets the prepared commit, not the original source branch. When everything
+looks right, click **Publish release**. Saving the draft alone does not trigger
+`post-release`.
+
+![The release page after `v0.7.2` was published.](img/release-workflow/published-release.png){fig-alt="The GitHub release page for actions 0.7.2 showing tag v0.7.2, the target commit, and release notes."}
+
+## 4. Let `post-release` open a cleanup PR
+
+Publishing fires GitHub's `release` event with activity type `published` and
+automatically starts `post-release`. The action checks out the published tag
+and verifies that it matches the release metadata. Then it adds a fresh
+development section to the changelog, sets the development version (for example,
+`0.7.2-dev` in `VERSION`), and opens a cleanup PR from `release/v0.7.2` into `main`.
+
+If no PR appears, check the `post-release` run under **Actions** for errors.
+The published tag must match the version file, the newest changelog heading,
+and the citation version if present. If you use `GITHUB_TOKEN` as in the example
+workflow, repository settings must also allow GitHub Actions to create PRs.
+
+![The `post-release` run was triggered by publishing `v0.7.2`.](img/release-workflow/post-release-run.png){fig-alt="GitHub Actions run showing Triggered via release, published tag v0.7.2, and status Success."}
+
+## 5. Review and merge the cleanup PR
+
+Open the PR titled **chore: post-release cleanup for `<tag>`**. In **Files
+changed**, check that the release entry is intact and the new development
+version and changelog section are in place. Review the checks and merge the PR
+when it's ready. That brings the release and cleanup commits into `main` without
+changing the published tag.
+
+![The cleanup PR for `v0.7.2` after it was merged into `main`.](img/release-workflow/cleanup-pr.png){fig-alt="Merged GitHub pull request number 203 from release/v0.7.2 into main, with the Files changed tab visible."}
