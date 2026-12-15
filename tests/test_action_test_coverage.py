@@ -25,6 +25,7 @@ UNTESTED_ACTIONS = {
     "user-projects": "pure API caller; no workspace dependency",
     "add-issue-label-list": "pure API caller; no workspace dependency",
     "label-issue-repo-name": "pure API caller; no workspace dependency",
+    "set-project-target-date": "pure API caller; covered by mocked API unit tests",
     # Side-effecting actions that require secrets or push to real branches,
     # and have no dry-run/debug hook to make them safely testable.
     "sync-copilot-instructions": "requires a GitHub App token and targets an external repository",
