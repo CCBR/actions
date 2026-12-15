@@ -85,6 +85,13 @@ there are no new commits or no conventional commits that determine a
 version bump. When `version-tag` is omitted, the commit history must
 determine the next version.
 
+The action uses the tag of the release GitHub marks **Latest** as the
+baseline for calculating and validating the next version. If GitHub has
+no Latest release, the action falls back to the most recent tag as
+before. Set `base-tag` to an existing SemVer tag to draft from a
+maintenance release or prerelease instead, or if the Latest release does
+not have a SemVer tag.
+
 To draft the next prerelease in the same series, set `version-tag` to a
 tag that increments the final numeric identifier by one, for example
 `v3.0.0-alpha.2` after `v3.0.0-alpha.1`. You can also advance to a
@@ -92,7 +99,8 @@ different prerelease according to [SemVer
 precedence](https://semver.org/#spec-item-11), such as `v3.0.0-beta.1`,
 or promote a prerelease to the final `v3.0.0`. These transitions keep
 the same major, minor, and patch numbers. Build metadata does not affect
-precedence.
+precedence. Set `base-tag` to the previous prerelease if GitHub still
+marks a stable release as Latest.
 
 ### Basic example
 
@@ -167,6 +175,8 @@ steps:
 - `version-tag`: Semantic version tag for next release. If not provided,
   it will be determined based on conventional commit history. Example:
   v2.5.11.
+- `base-tag`: Existing SemVer tag to compare against instead of the
+  release GitHub marks Latest.
 - `github-token`: GitHub Actions token (e.g. github.token) with actions:
   write permission. **Required.**
 - `ccbr-actions-version`: The version of ccbr_actions to install when

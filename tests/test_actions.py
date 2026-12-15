@@ -16,6 +16,59 @@ from ccbr_actions.actions import (
 )
 
 
+@pytest.mark.parametrize(
+    ("base_tag", "latest_tag", "api_status", "expected_tag"),
+    [
+        ("", "v2.7.0", "0", "v2.7.0"),
+        ("", "", "0", ""),
+        ("v3.0.0-alpha.1", "v2.7.0", "1", "v3.0.0-alpha.1"),
+        ("", "", "1", None),
+        ("not a tag", "", "0", None),
+    ],
+)
+def test_draft_release_baseline(
+    tmp_path, base_tag, latest_tag, api_status, expected_tag
+):
+    action_path = Path(__file__).resolve().parents[1] / "draft-release" / "action.yml"
+    steps = yaml.safe_load(action_path.read_text())["runs"]["steps"]
+    baseline = next(step for step in steps if step.get("id") == "baseline")
+    semver = next(step for step in steps if step.get("id") == "semver")
+    output = tmp_path / "github_output"
+    gh = tmp_path / "gh"
+    gh.write_text(
+        "#!/bin/bash\n"
+        '[[ "$*" == *"latestRelease { tagName }"* ]] || exit 2\n'
+        'printf "%s\\n" "$LATEST_TAG"\n'
+        'exit "$API_STATUS"\n'
+    )
+    gh.chmod(0o700)
+
+    result = subprocess.run(
+        ["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", baseline["run"]],
+        env={
+            **os.environ,
+            "PATH": f"{tmp_path}:{os.environ['PATH']}",
+            "BASE_TAG": base_tag,
+            "GITHUB_REPOSITORY": "CCBR/example",
+            "GITHUB_OUTPUT": str(output),
+            "LATEST_TAG": latest_tag,
+            "API_STATUS": api_status,
+        },
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert steps.index(baseline) < steps.index(semver)
+    assert semver["with"]["fromTag"] == "${{ steps.baseline.outputs.tag }}"
+    if expected_tag is None:
+        assert result.returncode == 1
+        assert not output.exists()
+    else:
+        assert result.returncode == 0, result.stderr
+        assert output.read_text() == f"tag={expected_tag}\n"
+
+
 def test_use_github_action(tmp_path):
     yml_path = tmp_path / "docs-mkdocs.yml"
     use_github_action(name="docs-mkdocs", save_as=yml_path)
