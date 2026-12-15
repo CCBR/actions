@@ -80,6 +80,8 @@ Custom actions used in our github workflows.
   autoupdate PR: approve and attempt auto-merge when only rev: versions
   changed (or a rev alias tag points at the same commit), otherwise
   request a human reviewer
+- [set-project-target-date](set-project-target-date) - Set project
+  TargetDate fields when issues close or pull requests merge
 - [sync-copilot-instructions](sync-copilot-instructions) - Sync Copilot
   instructions from a source repository to a target repository and open
   a PR
