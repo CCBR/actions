@@ -1,6 +1,6 @@
 ## actions development version
 
-- Fix `draft-release` to accept sequential prerelease tags such as `v3.0.0-alpha.1` to `v3.0.0-alpha.2`. (#280, @kelly-sovacool)
+- Fix `draft-release` to accept sequential prereleases, forward prerelease transitions, and promotion to the final release. (#280, @kelly-sovacool)
 
 ## actions 0.9.7
 

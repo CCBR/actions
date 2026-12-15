@@ -504,7 +504,6 @@ def test_get_release_version_accepts_prerelease_increment(
         "v3.0.0-alpha.1+build.2",
         "v3.0.0-alpha.0",
         "v3.0.0-alpha.3",
-        "v3.0.0-beta.2",
         "v3.0.2-alpha.2",
     ],
 )
@@ -513,6 +512,55 @@ def test_get_release_version_rejects_invalid_prerelease_increment(next_version):
         get_release_version(
             next_version_manual=next_version,
             current_version="v3.0.0-alpha.1",
+        )
+
+
+@pytest.mark.parametrize(
+    ("current_version", "next_version", "with_leading_v"),
+    [
+        ("v3.0.0-alpha.2", "v3.0.0-beta.1", True),
+        ("v3.0.0-beta.1", "v3.0.0-rc.1", True),
+        ("v3.0.0-rc.1", "v3.0.0", True),
+        ("3.0.0-alpha", "3.0.0-alpha.1", False),
+        ("v3.0.0-1", "v3.0.0-alpha", True),
+        ("v3.0.0-alpha.9", "v3.0.0-alpha.beta", True),
+        ("v3.0.0-alpha.9.x", "v3.0.0-alpha.10.x", True),
+        ("v3.0.0-rc.1+build.2", "v3.0.0+build.1", True),
+    ],
+)
+def test_get_release_version_accepts_prerelease_promotion(
+    current_version, next_version, with_leading_v
+):
+    assert (
+        get_release_version(
+            next_version_manual=next_version,
+            current_version=current_version,
+            with_leading_v=with_leading_v,
+        )
+        == next_version
+    )
+
+
+@pytest.mark.parametrize(
+    ("current_version", "next_version"),
+    [
+        ("v3.0.0-beta.1", "v3.0.0-alpha.2"),
+        ("v3.0.0-alpha.beta", "v3.0.0-alpha.9"),
+        ("v3.0.0-alpha.10.x", "v3.0.0-alpha.9.x"),
+        ("v3.0.0-alpha.1", "v3.0.0-alpha"),
+        ("v3.0.0-beta", "v3.0.0-BETA"),
+        ("v3.0.0-rc.1+build.1", "v3.0.0-rc.1+build.2"),
+        ("v3.0.0", "v3.0.0-rc.1"),
+        ("v3.0.0-alpha.1", "v3.0.2-beta.1"),
+    ],
+)
+def test_get_release_version_rejects_invalid_prerelease_promotion(
+    current_version, next_version
+):
+    with pytest.raises(ValueError, match="Next version must only increment"):
+        get_release_version(
+            next_version_manual=next_version,
+            current_version=current_version,
         )
 
 
