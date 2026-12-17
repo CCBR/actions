@@ -72,6 +72,9 @@ Custom actions used in our github workflows.
   using mkdocs + mike
 - [post-release](post-release) - Post-release cleanup chores, intended
   to be triggered by publishing a release
+- [review-docker-readme-pr](review-docker-readme-pr) - Review a Docker
+  image README PR opened by build-docker: approve and merge when only
+  image README files changed, otherwise request a human reviewer
 - [review-post-release-pr](review-post-release-pr) - Review a
   post-release cleanup PR: approve pending workflow runs, approve, and
   enable auto-merge when only version/date bumps matching a real release

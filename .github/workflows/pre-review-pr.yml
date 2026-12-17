@@ -6,7 +6,16 @@ on:
       - opened
       - review_requested
       - synchronize
-  # Manually re-scan open PRs for any that meet the pre-commit.ci autoupdate criteria
+  # Re-scan open Docker README PRs after image builds: build-docker may open them
+  # with GITHUB_TOKEN, which does not trigger pull_request workflows
+  workflow_run:
+    workflows:
+      - build-docker-auto
+      - build-docker-dispatch
+      - build-docker-manual
+    types:
+      - completed
+  # Manually re-scan open PRs for any that meet the auto-review criteria
   workflow_dispatch:
     inputs:
       force-review:
@@ -144,6 +153,72 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
       - uses: CCBR/actions/review-post-release-pr@main
+        with:
+          github-token: ${{ steps.generate-token.outputs.token }}
+          pr-number: ${{ matrix.pr-number }}
+          repo: ${{ github.repository }}
+          force-review: ${{ github.event.action == 'review_requested' || inputs.force-review || false }}
+
+  find-docker-readme-prs:
+    # The pull_request event already has a single PR to act on
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    outputs:
+      pr-numbers: ${{ steps.search.outputs.pr-numbers }}
+    steps:
+      - name: Search for open Docker README PRs
+        id: search
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pr_numbers=$(gh pr list \
+            --repo "${{ github.repository }}" \
+            --state open \
+            --json number,title,author \
+            --jq '[.[] | select(.title | startswith("docs: 🤖 update readme for")) | select(.author.is_bot)] | map(.number)')
+          echo "pr-numbers=${pr_numbers}" >> "$GITHUB_OUTPUT"
+
+  review-docker-readme-pr:
+    needs: [find-docker-readme-prs]
+    runs-on: ubuntu-latest
+    container: nciccbr/ccbr_actions:latest
+    # Only run for Docker README PRs opened by build-docker or when ccbr-bot[bot] is requested as a reviewer
+    if: >
+      always() &&
+      (
+        (
+          github.event_name == 'pull_request' &&
+          startsWith(github.event.pull_request.title, 'docs: 🤖 update readme for') &&
+          (
+            ((github.event.action == 'opened' || github.event.action == 'synchronize') && github.event.pull_request.user.type == 'Bot') ||
+            (github.event.action == 'review_requested' && github.event.requested_reviewer.login == 'ccbr-bot[bot]')
+          )
+        )
+        || (
+          (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run') &&
+          needs.find-docker-readme-prs.result == 'success' &&
+          needs.find-docker-readme-prs.outputs.pr-numbers != '[]'
+        )
+      )
+    strategy:
+      fail-fast: false
+      # Merge one README PR at a time to avoid "Base branch was modified" errors
+      max-parallel: 1
+      matrix:
+        pr-number: ${{ github.event_name == 'pull_request' && fromJson(format('[{0}]', github.event.pull_request.number)) || fromJson(needs.find-docker-readme-prs.outputs.pr-numbers) }}
+
+    steps:
+      - name: Generate CCBR-bot token
+        id: generate-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.CCBR_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.CCBR_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+      - uses: CCBR/actions/review-docker-readme-pr@main
         with:
           github-token: ${{ steps.generate-token.outputs.token }}
           pr-number: ${{ matrix.pr-number }}
