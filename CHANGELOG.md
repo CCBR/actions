@@ -1,5 +1,6 @@
 ## actions development version
 
+- Add `review-docker-readme-pr` to automatically approve and merge the Docker image README PRs opened by `build-docker`, and run it from the `pre-review-pr` workflow example. (#285, @kelly-sovacool)
 - Document how the `draft-release` and `post-release` workflows work together. (#283, @kelly-sovacool)
 - Add downloadable site previews for pull requests in the MkDocs and Quarto workflow examples. (#282, @kelly-sovacool)
 - Fix `draft-release` to use the release GitHub marks Latest instead of a newer backport tag. (#281, @kelly-sovacool)
