@@ -4,7 +4,7 @@
 by build-docker: approve and merge when only image README files changed,
 otherwise request a human reviewer
 
-After pushing a new image, the [build-docker](./build-docker) action
+After pushing a new image, the [build-docker](/build-docker) action
 opens a pull request titled `docs: 🤖 update readme for <image>` that
 adds or updates the image’s `<tag>.README.md` file next to its
 Dockerfile. `build-docker` tries to approve and merge this PR itself,
@@ -135,7 +135,7 @@ jobs:
           pr-number: ${{ matrix.pr-number }}
 ```
 
-See also [pre-review-pr.yml](./examples/pre-review-pr.yml).
+See also [pre-review-pr.yml](/examples/pre-review-pr.yml).
 
 ## Inputs
 
