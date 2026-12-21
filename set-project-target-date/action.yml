@@ -1,0 +1,80 @@
+name: set-project-target-date
+description: "Set project TargetDate fields when issues close or pull requests merge"
+author: "CCBR"
+
+inputs:
+  github-token:
+    description: "Token with read and write access to all relevant GitHub Projects."
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Update project target dates
+      uses: actions/github-script@v9
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const { action, issue, pull_request: pullRequest } = context.payload;
+          if (action !== 'closed' || !['issues', 'pull_request', 'pull_request_target'].includes(context.eventName)) {
+            throw new Error('Use this action with issues, pull_request, or pull_request_target closed events.');
+          }
+          if (context.eventName !== 'issues' && !pullRequest?.merged) {
+            core.info('Pull request was closed without merging; no target dates updated.');
+            return;
+          }
+          const item = (context.eventName === 'issues' ? issue : pullRequest) || {};
+          const timestamp = context.eventName === 'issues' ? item.closed_at : item.merged_at;
+          if (!item.node_id || !/^\d{4}-\d{2}-\d{2}T/.test(timestamp || '')) {
+            throw new Error('The event is missing the item ID or closure/merge timestamp.');
+          }
+          const date = timestamp.slice(0, 10);
+          const query = `
+            query($id: ID!, $cursor: String) {
+              node(id: $id) {
+                ... on Issue { projectItems(first: 100, after: $cursor) { ...items } }
+                ... on PullRequest { projectItems(first: 100, after: $cursor) { ...items } }
+              }
+            }
+            fragment items on ProjectV2ItemConnection {
+              nodes {
+                id
+                project {
+                  id
+                  title
+                  field(name: "TargetDate") {
+                    ... on ProjectV2Field { id dataType }
+                  }
+                }
+              }
+              pageInfo { hasNextPage endCursor }
+            }`;
+          const mutation = `
+            mutation($project: ID!, $item: ID!, $field: ID!, $date: Date!) {
+              updateProjectV2ItemFieldValue(input: {
+                projectId: $project, itemId: $item, fieldId: $field, value: { date: $date }
+              }) { projectV2Item { id } }
+            }`;
+          let cursor = null;
+          do {
+            const result = await github.graphql(query, { id: item.node_id, cursor });
+            const connection = result.node?.projectItems;
+            if (!connection) {
+              throw new Error('Could not retrieve project items for the closed issue or merged pull request.');
+            }
+            for (const projectItem of connection.nodes) {
+              const { project } = projectItem;
+              if (!project.field || project.field.dataType !== 'DATE') {
+                core.warning(`Project "${project.title}" has no date field named TargetDate; skipping.`);
+              } else {
+                await github.graphql(mutation, {
+                  project: project.id, item: projectItem.id, field: project.field.id, date
+                });
+                core.info(`Updated TargetDate for project "${project.title}" to ${date}.`);
+              }
+            }
+            cursor = connection.pageInfo.hasNextPage ? connection.pageInfo.endCursor : null;
+            if (connection.pageInfo.hasNextPage && !cursor) {
+              throw new Error('Project item pagination did not return a cursor.');
+            }
+          } while (cursor);
