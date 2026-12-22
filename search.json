@@ -577,8 +577,8 @@
     ]
   },
   {
-    "objectID": "CHANGELOG.html#actions-development-version",
-    "href": "CHANGELOG.html#actions-development-version",
+    "objectID": "CHANGELOG.html#actions-0.10.0",
+    "href": "CHANGELOG.html#actions-0.10.0",
     "title": "CCBR actions",
     "section": "",
     "text": "Document how the draft-release and post-release workflows work together. (#283, @kelly-sovacool)\nAdd downloadable site previews for pull requests in the MkDocs and Quarto workflow examples. (#282, @kelly-sovacool)\nFix draft-release to use the release GitHub marks Latest instead of a newer backport tag. (#281, @kelly-sovacool)\nFix draft-release to accept sequential prereleases, forward prerelease transitions, and promotion to the final release. (#280, @kelly-sovacool)",
@@ -1010,7 +1010,7 @@
     "href": "install.html",
     "title": "CCBR actions",
     "section": "",
-    "text": "You will need the GitHub CLI installed (this is pre-installed on all github actions runners): https://github.com/cli/cli#installation\nThen install the ccbr_actions package with pip:\npip install git+https://github.com/CCBR/actions@v0.9\nOr use the provided docker image with your preferred container engine:\npodman run docker://nciccbr/ccbr_actions@latest \\\n  ccbr_actions --version",
+    "text": "You will need the GitHub CLI installed (this is pre-installed on all github actions runners): https://github.com/cli/cli#installation\nThen install the ccbr_actions package with pip:\npip install git+https://github.com/CCBR/actions@v0.10\nOr use the provided docker image with your preferred container engine:\npodman run docker://nciccbr/ccbr_actions@latest \\\n  ccbr_actions --version",
     "crumbs": [
       "Python package",
       "Installation"
@@ -1042,7 +1042,7 @@
     "href": "cite.html",
     "title": "CCBR actions",
     "section": "",
-    "text": "Please cite this software if you use it in a publication:\n\nSovacool K. and Koparde V. (2026). CCBR actions: GitHub Actions for CCBR repos (version v0.9.7). DOI: 10.5281/zenodo.13761059 URL: https://ccbr.github.io/actions/\n\n\nBibtex entry\n@misc{YourReferenceHere,\nauthor = {Sovacool, Kelly and Koparde, Vishal},\ndoi = {10.5281/zenodo.13761059},\nmonth = {12},\ntitle = {CCBR actions: GitHub Actions for CCBR repos},\nurl = {https://ccbr.github.io/actions/},\nyear = {2026}\n}",
+    "text": "Please cite this software if you use it in a publication:\n\nSovacool K. and Koparde V. (2026). CCBR actions: GitHub Actions for CCBR repos (version v0.10.0). DOI: 10.5281/zenodo.13761059 URL: https://ccbr.github.io/actions/\n\n\nBibtex entry\n@misc{YourReferenceHere,\nauthor = {Sovacool, Kelly and Koparde, Vishal},\ndoi = {10.5281/zenodo.13761059},\nmonth = {12},\ntitle = {CCBR actions: GitHub Actions for CCBR repos},\nurl = {https://ccbr.github.io/actions/},\nyear = {2026}\n}",
     "crumbs": [
       "Project information",
       "Citation"
