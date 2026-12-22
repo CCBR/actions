@@ -1,4 +1,4 @@
-## actions development version
+## actions 0.10.0
 
 - Document how the `draft-release` and `post-release` workflows work together. (#283, @kelly-sovacool)
 - Add downloadable site previews for pull requests in the MkDocs and Quarto workflow examples. (#282, @kelly-sovacool)
